@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-journal
+.cipher/
+.env
+secrets/
+
+# keys, secrets and local state: never commit
+*.key
+*.pem
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+.env.*
+!.env.example
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+bench/results/*.tmp

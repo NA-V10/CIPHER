@@ -1,0 +1,10 @@
+# Optional third-party baselines for CIPHER-Bench (python -m bench.run). Not needed to run CIPHER.
+# After installing: python -m spacy download en_core_web_lg
+-r requirements-dev.txt
+presidio-analyzer==2.2.366
+spacy==3.8.21
+scrubadub==2.0.1
+# third-party datasets (python -m bench.external)
+pandas==3.0.3
+pyarrow==26.0.1
+numpy==2.4.6

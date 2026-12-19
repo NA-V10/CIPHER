@@ -1,0 +1,1078 @@
+{
+  "generated_at": "2026-12-19T13:52:38Z",
+  "limit": null,
+  "tools": "presidio-analyzer 2.2.366, spacy 3.8.21, en_core_web_lg 3.8.0, scrubadub 2.0.1",
+  "datasets": {
+    "Gretel PII masking EN v1": {
+      "n_val_docs": 1000,
+      "n_test_docs": 5000,
+      "n_test_gold": 21378,
+      "systems": {
+        "cipher": {
+          "coverage_any": 0.8485,
+          "precision_any": 0.9286,
+          "supported_precision": 0.8932,
+          "supported_recall": 0.8217,
+          "supported_f1": 0.856,
+          "shared_precision": 0.8893,
+          "shared_recall": 0.9013,
+          "shared_f1": 0.8952,
+          "coverage_any_ci": [
+            0.8431,
+            0.8541
+          ],
+          "supported_f1_ci": [
+            0.8516,
+            0.8607
+          ],
+          "shared_f1_ci": [
+            0.8905,
+            0.9006
+          ],
+          "cutoff": 0.65,
+          "validation_f1_by_cutoff": {
+            "0.35": 0.8385,
+            "0.45": 0.8491,
+            "0.5": 0.8491,
+            "0.55": 0.8489,
+            "0.65": 0.8497
+          },
+          "ms_per_doc": 3.15
+        },
+        "cipher+presidio": {
+          "coverage_any": 0.8861,
+          "precision_any": 0.8805,
+          "supported_precision": 0.8055,
+          "supported_recall": 0.8347,
+          "supported_f1": 0.8198,
+          "shared_precision": 0.7688,
+          "shared_recall": 0.9325,
+          "shared_f1": 0.8428,
+          "coverage_any_ci": [
+            0.8815,
+            0.8908
+          ],
+          "supported_f1_ci": [
+            0.8146,
+            0.8251
+          ],
+          "shared_f1_ci": [
+            0.8368,
+            0.8492
+          ],
+          "cutoff": 0.65,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 34.36
+        },
+        "presidio": {
+          "coverage_any": 0.6003,
+          "precision_any": 0.8599,
+          "supported_precision": 0.6186,
+          "supported_recall": 0.7833,
+          "supported_f1": 0.6913,
+          "shared_precision": 0.6186,
+          "shared_recall": 0.7833,
+          "shared_f1": 0.6913,
+          "coverage_any_ci": [
+            0.5934,
+            0.607
+          ],
+          "supported_f1_ci": [
+            0.6841,
+            0.6987
+          ],
+          "shared_f1_ci": [
+            0.6841,
+            0.6987
+          ],
+          "cutoff": 0.6,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.6365,
+            "0.3": 0.6787,
+            "0.4": 0.6787,
+            "0.5": 0.6701,
+            "0.6": 0.6913,
+            "0.7": 0.671
+          },
+          "ms_per_doc": 33.92
+        },
+        "presidio_india": {
+          "coverage_any": 0.6016,
+          "precision_any": 0.8602,
+          "supported_precision": 0.6169,
+          "supported_recall": 0.7833,
+          "supported_f1": 0.6902,
+          "shared_precision": 0.6186,
+          "shared_recall": 0.7833,
+          "shared_f1": 0.6913,
+          "coverage_any_ci": [
+            0.5949,
+            0.6084
+          ],
+          "supported_f1_ci": [
+            0.6832,
+            0.6974
+          ],
+          "shared_f1_ci": [
+            0.6841,
+            0.6984
+          ],
+          "cutoff": 0.6,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.5092,
+            "0.3": 0.6764,
+            "0.4": 0.6764,
+            "0.5": 0.6689,
+            "0.6": 0.69,
+            "0.7": 0.6697
+          },
+          "ms_per_doc": 26.83
+        },
+        "scrubadub": {
+          "coverage_any": 0.1448,
+          "precision_any": 0.984,
+          "supported_precision": 0.8841,
+          "supported_recall": 0.6284,
+          "supported_f1": 0.7346,
+          "shared_precision": 0.8847,
+          "shared_recall": 0.6367,
+          "shared_f1": 0.7405,
+          "coverage_any_ci": [
+            0.1398,
+            0.1497
+          ],
+          "supported_f1_ci": [
+            0.7231,
+            0.7451
+          ],
+          "shared_f1_ci": [
+            0.7287,
+            0.7509
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 0.94
+        },
+        "spacy_ner": {
+          "coverage_any": 0.427,
+          "precision_any": 0.6926,
+          "supported_precision": 0.3645,
+          "supported_recall": 0.797,
+          "supported_f1": 0.5003,
+          "shared_precision": 0.4834,
+          "shared_recall": 0.8008,
+          "shared_f1": 0.6029,
+          "coverage_any_ci": [
+            0.42,
+            0.434
+          ],
+          "supported_f1_ci": [
+            0.4912,
+            0.5091
+          ],
+          "shared_f1_ci": [
+            0.5929,
+            0.6127
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 13.79
+        }
+      },
+      "coverage_by_gold_type": {
+        "user_name": {
+          "n": 338,
+          "cipher": 0.237,
+          "cipher+presidio": 0.305,
+          "presidio": 0.086,
+          "presidio_india": 0.086,
+          "scrubadub": 0.015,
+          "spacy_ner": 0.127
+        },
+        "email": {
+          "n": 1049,
+          "cipher": 0.997,
+          "cipher+presidio": 1.0,
+          "presidio": 0.999,
+          "presidio_india": 0.999,
+          "scrubadub": 1.0,
+          "spacy_ner": 0.022
+        },
+        "phone_number": {
+          "n": 904,
+          "cipher": 0.726,
+          "cipher+presidio": 0.837,
+          "presidio": 0.499,
+          "presidio_india": 0.504,
+          "scrubadub": 0.414,
+          "spacy_ner": 0.162
+        },
+        "address": {
+          "n": 563,
+          "cipher": 0.879,
+          "cipher+presidio": 0.963,
+          "presidio": 0.89,
+          "presidio_india": 0.89,
+          "scrubadub": 0.025,
+          "spacy_ner": 0.933
+        },
+        "medical_record_number": {
+          "n": 2658,
+          "cipher": 0.887,
+          "cipher+presidio": 0.891,
+          "presidio": 0.142,
+          "presidio_india": 0.142,
+          "scrubadub": 0.002,
+          "spacy_ner": 0.199
+        },
+        "date": {
+          "n": 1157,
+          "cipher": 1.0,
+          "cipher+presidio": 1.0,
+          "presidio": 0.859,
+          "presidio_india": 0.859,
+          "scrubadub": 0.003,
+          "spacy_ner": 0.559
+        },
+        "employee_id": {
+          "n": 1005,
+          "cipher": 0.711,
+          "cipher+presidio": 0.738,
+          "presidio": 0.098,
+          "presidio_india": 0.098,
+          "scrubadub": 0.002,
+          "spacy_ner": 0.281
+        },
+        "license_plate": {
+          "n": 579,
+          "cipher": 0.734,
+          "cipher+presidio": 0.798,
+          "presidio": 0.451,
+          "presidio_india": 0.451,
+          "scrubadub": 0.078,
+          "spacy_ner": 0.102
+        },
+        "credit_card_number": {
+          "n": 663,
+          "cipher": 0.94,
+          "cipher+presidio": 0.961,
+          "presidio": 0.694,
+          "presidio_india": 0.724,
+          "scrubadub": 0.526,
+          "spacy_ner": 0.249
+        },
+        "date_of_birth": {
+          "n": 2331,
+          "cipher": 0.999,
+          "cipher+presidio": 0.999,
+          "presidio": 0.999,
+          "presidio_india": 0.999,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.888
+        },
+        "ssn": {
+          "n": 1661,
+          "cipher": 0.895,
+          "cipher+presidio": 0.907,
+          "presidio": 0.551,
+          "presidio_india": 0.551,
+          "scrubadub": 0.588,
+          "spacy_ner": 0.036
+        },
+        "name": {
+          "n": 980,
+          "cipher": 0.943,
+          "cipher+presidio": 0.992,
+          "presidio": 0.923,
+          "presidio_india": 0.923,
+          "scrubadub": 0.003,
+          "spacy_ner": 0.943
+        },
+        "account_number": {
+          "n": 141,
+          "cipher": 0.837,
+          "cipher+presidio": 0.837,
+          "presidio": 0.298,
+          "presidio_india": 0.298,
+          "scrubadub": 0.113,
+          "spacy_ner": 0.035
+        },
+        "bank_routing_number": {
+          "n": 257,
+          "cipher": 0.805,
+          "cipher+presidio": 0.844,
+          "presidio": 0.183,
+          "presidio_india": 0.183,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.152
+        },
+        "date_time": {
+          "n": 211,
+          "cipher": 0.991,
+          "cipher+presidio": 0.991,
+          "presidio": 0.972,
+          "presidio_india": 0.972,
+          "scrubadub": 0.005,
+          "spacy_ner": 0.754
+        },
+        "biometric_identifier": {
+          "n": 137,
+          "cipher": 0.766,
+          "cipher+presidio": 0.774,
+          "presidio": 0.182,
+          "presidio_india": 0.182,
+          "scrubadub": 0.204,
+          "spacy_ner": 0.212
+        },
+        "ipv4": {
+          "n": 896,
+          "cipher": 0.997,
+          "cipher+presidio": 0.997,
+          "presidio": 0.996,
+          "presidio_india": 0.996,
+          "scrubadub": 0.158,
+          "spacy_ner": 0.068
+        },
+        "customer_id": {
+          "n": 1033,
+          "cipher": 0.606,
+          "cipher+presidio": 0.625,
+          "presidio": 0.063,
+          "presidio_india": 0.063,
+          "scrubadub": 0.002,
+          "spacy_ner": 0.115
+        },
+        "street_address": {
+          "n": 869,
+          "cipher": 0.896,
+          "cipher+presidio": 0.962,
+          "presidio": 0.809,
+          "presidio_india": 0.809,
+          "scrubadub": 0.014,
+          "spacy_ner": 0.852
+        },
+        "api_key": {
+          "n": 60,
+          "cipher": 0.683,
+          "cipher+presidio": 0.683,
+          "presidio": 0.017,
+          "presidio_india": 0.033,
+          "scrubadub": 0.017,
+          "spacy_ner": 0.067
+        },
+        "last_name": {
+          "n": 1057,
+          "cipher": 0.894,
+          "cipher+presidio": 0.957,
+          "presidio": 0.858,
+          "presidio_india": 0.858,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.898
+        },
+        "first_name": {
+          "n": 1172,
+          "cipher": 0.898,
+          "cipher+presidio": 0.978,
+          "presidio": 0.876,
+          "presidio_india": 0.876,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.897
+        },
+        "vehicle_identifier": {
+          "n": 98,
+          "cipher": 0.653,
+          "cipher+presidio": 0.663,
+          "presidio": 0.031,
+          "presidio_india": 0.031,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.041
+        },
+        "ipv6": {
+          "n": 66,
+          "cipher": 1.0,
+          "cipher+presidio": 1.0,
+          "presidio": 1.0,
+          "presidio_india": 1.0,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.182
+        },
+        "time": {
+          "n": 106,
+          "cipher": 0.255,
+          "cipher+presidio": 0.623,
+          "presidio": 0.509,
+          "presidio_india": 0.509,
+          "scrubadub": 0.009,
+          "spacy_ner": 0.047
+        },
+        "city": {
+          "n": 128,
+          "cipher": 0.391,
+          "cipher+presidio": 0.641,
+          "presidio": 0.578,
+          "presidio_india": 0.578,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.672
+        },
+        "certificate_license_number": {
+          "n": 124,
+          "cipher": 1.0,
+          "cipher+presidio": 1.0,
+          "presidio": 0.565,
+          "presidio_india": 0.565,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.04
+        },
+        "password": {
+          "n": 59,
+          "cipher": 0.407,
+          "cipher+presidio": 0.441,
+          "presidio": 0.051,
+          "presidio_india": 0.051,
+          "scrubadub": 0.102,
+          "spacy_ner": 0.051
+        },
+        "tax_id": {
+          "n": 23,
+          "cipher": 0.87,
+          "cipher+presidio": 0.87,
+          "presidio": 0.304,
+          "presidio_india": 0.304,
+          "scrubadub": 0.043,
+          "spacy_ner": 0.261
+        },
+        "swift_bic": {
+          "n": 28,
+          "cipher": 0.071,
+          "cipher+presidio": 0.071,
+          "presidio": 0.0,
+          "presidio_india": 0.0,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.036
+        },
+        "coordinate": {
+          "n": 85,
+          "cipher": 0.012,
+          "cipher+presidio": 0.082,
+          "presidio": 0.082,
+          "presidio_india": 0.082,
+          "scrubadub": 0.118,
+          "spacy_ner": 0.094
+        },
+        "company_name": {
+          "n": 185,
+          "cipher": 0.443,
+          "cipher+presidio": 0.741,
+          "presidio": 0.378,
+          "presidio_india": 0.378,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.919
+        },
+        "state": {
+          "n": 27,
+          "cipher": 0.37,
+          "cipher+presidio": 0.63,
+          "presidio": 0.556,
+          "presidio_india": 0.556,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.741
+        },
+        "health_plan_beneficiary_number": {
+          "n": 41,
+          "cipher": 0.683,
+          "cipher+presidio": 0.707,
+          "presidio": 0.049,
+          "presidio_india": 0.049,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.024
+        },
+        "postcode": {
+          "n": 104,
+          "cipher": 0.269,
+          "cipher+presidio": 0.404,
+          "presidio": 0.183,
+          "presidio_india": 0.183,
+          "scrubadub": 0.019,
+          "spacy_ner": 0.269
+        },
+        "device_identifier": {
+          "n": 249,
+          "cipher": 0.671,
+          "cipher+presidio": 0.783,
+          "presidio": 0.301,
+          "presidio_india": 0.301,
+          "scrubadub": 0.028,
+          "spacy_ner": 0.281
+        },
+        "country": {
+          "n": 71,
+          "cipher": 0.197,
+          "cipher+presidio": 0.761,
+          "presidio": 0.761,
+          "presidio_india": 0.761,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.831
+        },
+        "unique_identifier": {
+          "n": 189,
+          "cipher": 0.529,
+          "cipher+presidio": 0.534,
+          "presidio": 0.037,
+          "presidio_india": 0.037,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.101
+        },
+        "url": {
+          "n": 23,
+          "cipher": 1.0,
+          "cipher+presidio": 1.0,
+          "presidio": 1.0,
+          "presidio_india": 1.0,
+          "scrubadub": 1.0,
+          "spacy_ner": 0.13
+        },
+        "national_id": {
+          "n": 46,
+          "cipher": 0.848,
+          "cipher+presidio": 0.87,
+          "presidio": 0.065,
+          "presidio_india": 0.065,
+          "scrubadub": 0.391,
+          "spacy_ner": 0.043
+        },
+        "cvv": {
+          "n": 3,
+          "cipher": 0.0,
+          "cipher+presidio": 0.0,
+          "presidio": 0.0,
+          "presidio_india": 0.0,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.0
+        },
+        "pin": {
+          "n": 2,
+          "cipher": 0.0,
+          "cipher+presidio": 0.0,
+          "presidio": 0.0,
+          "presidio_india": 0.0,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.0
+        }
+      }
+    },
+    "Naamapadam Hindi": {
+      "n_val_docs": 1000,
+      "n_test_docs": 867,
+      "n_test_gold": 1929,
+      "systems": {
+        "cipher": {
+          "coverage_any": 0.3577,
+          "precision_any": 0.9466,
+          "supported_precision": 0.9001,
+          "supported_recall": 0.339,
+          "supported_f1": 0.4926,
+          "shared_precision": 0.9122,
+          "shared_recall": 0.4566,
+          "shared_f1": 0.6085,
+          "coverage_any_ci": [
+            0.3284,
+            0.3858
+          ],
+          "supported_f1_ci": [
+            0.46,
+            0.5216
+          ],
+          "shared_f1_ci": [
+            0.5757,
+            0.6401
+          ],
+          "cutoff": 0.5,
+          "validation_f1_by_cutoff": {
+            "0.35": 0.444,
+            "0.45": 0.4441,
+            "0.5": 0.4441,
+            "0.55": 0.4441,
+            "0.65": 0.4441
+          },
+          "ms_per_doc": 1.53
+        },
+        "cipher+presidio": {
+          "coverage_any": 0.4178,
+          "precision_any": 0.6117,
+          "supported_precision": 0.5117,
+          "supported_recall": 0.351,
+          "supported_f1": 0.4163,
+          "shared_precision": 0.536,
+          "shared_recall": 0.4708,
+          "shared_f1": 0.5013,
+          "coverage_any_ci": [
+            0.3903,
+            0.4464
+          ],
+          "supported_f1_ci": [
+            0.3857,
+            0.447
+          ],
+          "shared_f1_ci": [
+            0.4671,
+            0.5338
+          ],
+          "cutoff": 0.5,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 22.2
+        },
+        "presidio": {
+          "coverage_any": 0.1011,
+          "precision_any": 0.2901,
+          "supported_precision": 0.1069,
+          "supported_recall": 0.0449,
+          "supported_f1": 0.0632,
+          "shared_precision": 0.1069,
+          "shared_recall": 0.0449,
+          "shared_f1": 0.0632,
+          "coverage_any_ci": [
+            0.0869,
+            0.1163
+          ],
+          "supported_f1_ci": [
+            0.047,
+            0.0806
+          ],
+          "shared_f1_ci": [
+            0.047,
+            0.0806
+          ],
+          "cutoff": 0.5,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.059,
+            "0.3": 0.059,
+            "0.4": 0.059,
+            "0.5": 0.059,
+            "0.6": 0.059,
+            "0.7": 0.059
+          },
+          "ms_per_doc": 12.47
+        },
+        "presidio_india": {
+          "coverage_any": 0.1011,
+          "precision_any": 0.2901,
+          "supported_precision": 0.1069,
+          "supported_recall": 0.0449,
+          "supported_f1": 0.0632,
+          "shared_precision": 0.1069,
+          "shared_recall": 0.0449,
+          "shared_f1": 0.0632,
+          "coverage_any_ci": [
+            0.0874,
+            0.1149
+          ],
+          "supported_f1_ci": [
+            0.0477,
+            0.0783
+          ],
+          "shared_f1_ci": [
+            0.0477,
+            0.0783
+          ],
+          "cutoff": 0.5,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.059,
+            "0.3": 0.059,
+            "0.4": 0.059,
+            "0.5": 0.059,
+            "0.6": 0.059,
+            "0.7": 0.059
+          },
+          "ms_per_doc": 12.53
+        },
+        "scrubadub": {
+          "coverage_any": 0.0,
+          "precision_any": 0.0,
+          "supported_precision": 0.0,
+          "supported_recall": 0.0,
+          "supported_f1": 0.0,
+          "shared_precision": 0.0,
+          "shared_recall": 0.0,
+          "shared_f1": 0.0,
+          "coverage_any_ci": [
+            0.0,
+            0.0
+          ],
+          "supported_f1_ci": [
+            0.0,
+            0.0
+          ],
+          "shared_f1_ci": [
+            0.0,
+            0.0
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 0.1
+        },
+        "spacy_ner": {
+          "coverage_any": 0.1731,
+          "precision_any": 0.3327,
+          "supported_precision": 0.119,
+          "supported_recall": 0.0617,
+          "supported_f1": 0.0813,
+          "shared_precision": 0.1084,
+          "shared_recall": 0.0449,
+          "shared_f1": 0.0635,
+          "coverage_any_ci": [
+            0.1555,
+            0.1904
+          ],
+          "supported_f1_ci": [
+            0.0668,
+            0.096
+          ],
+          "shared_f1_ci": [
+            0.0482,
+            0.0799
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 9.52
+        }
+      },
+      "coverage_by_gold_type": {
+        "ORG": {
+          "n": 525,
+          "cipher": 0.069,
+          "cipher+presidio": 0.173,
+          "presidio": 0.114,
+          "presidio_india": 0.114,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.206
+        },
+        "PER": {
+          "n": 790,
+          "cipher": 0.716,
+          "cipher+presidio": 0.743,
+          "presidio": 0.108,
+          "presidio_india": 0.108,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.194
+        },
+        "LOC": {
+          "n": 614,
+          "cipher": 0.143,
+          "cipher+presidio": 0.208,
+          "presidio": 0.081,
+          "presidio_india": 0.081,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.119
+        }
+      }
+    },
+    "Naamapadam Tamil": {
+      "n_val_docs": 1000,
+      "n_test_docs": 758,
+      "n_test_gold": 1177,
+      "systems": {
+        "cipher": {
+          "coverage_any": 0.062,
+          "precision_any": 0.7708,
+          "supported_precision": 0.5938,
+          "supported_recall": 0.0476,
+          "supported_f1": 0.0881,
+          "shared_precision": 0.7077,
+          "shared_recall": 0.0515,
+          "shared_f1": 0.0961,
+          "coverage_any_ci": [
+            0.0472,
+            0.0771
+          ],
+          "supported_f1_ci": [
+            0.0653,
+            0.1113
+          ],
+          "shared_f1_ci": [
+            0.0676,
+            0.126
+          ],
+          "cutoff": 0.35,
+          "validation_f1_by_cutoff": {
+            "0.35": 0.0979,
+            "0.45": 0.0946,
+            "0.5": 0.0946,
+            "0.55": 0.0934,
+            "0.65": 0.0935
+          },
+          "ms_per_doc": 1.48
+        },
+        "cipher+presidio": {
+          "coverage_any": 0.1342,
+          "precision_any": 0.375,
+          "supported_precision": 0.1923,
+          "supported_recall": 0.0663,
+          "supported_f1": 0.0986,
+          "shared_precision": 0.1913,
+          "shared_recall": 0.0733,
+          "shared_f1": 0.106,
+          "coverage_any_ci": [
+            0.1148,
+            0.1552
+          ],
+          "supported_f1_ci": [
+            0.0774,
+            0.1204
+          ],
+          "shared_f1_ci": [
+            0.0826,
+            0.1309
+          ],
+          "cutoff": 0.35,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 23.33
+        },
+        "presidio": {
+          "coverage_any": 0.0824,
+          "precision_any": 0.2774,
+          "supported_precision": 0.0972,
+          "supported_recall": 0.0321,
+          "supported_f1": 0.0482,
+          "shared_precision": 0.0972,
+          "shared_recall": 0.0321,
+          "shared_f1": 0.0482,
+          "coverage_any_ci": [
+            0.0671,
+            0.0994
+          ],
+          "supported_f1_ci": [
+            0.0316,
+            0.0667
+          ],
+          "shared_f1_ci": [
+            0.0316,
+            0.0667
+          ],
+          "cutoff": 0.7,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.0689,
+            "0.3": 0.0689,
+            "0.4": 0.0689,
+            "0.5": 0.069,
+            "0.6": 0.069,
+            "0.7": 0.0691
+          },
+          "ms_per_doc": 10.24
+        },
+        "presidio_india": {
+          "coverage_any": 0.0824,
+          "precision_any": 0.2774,
+          "supported_precision": 0.0972,
+          "supported_recall": 0.0321,
+          "supported_f1": 0.0482,
+          "shared_precision": 0.0972,
+          "shared_recall": 0.0321,
+          "shared_f1": 0.0482,
+          "coverage_any_ci": [
+            0.0653,
+            0.0998
+          ],
+          "supported_f1_ci": [
+            0.0312,
+            0.0662
+          ],
+          "shared_f1_ci": [
+            0.0312,
+            0.0662
+          ],
+          "cutoff": 0.7,
+          "validation_f1_by_cutoff": {
+            "0.0": 0.0689,
+            "0.3": 0.0689,
+            "0.4": 0.0689,
+            "0.5": 0.069,
+            "0.6": 0.069,
+            "0.7": 0.0691
+          },
+          "ms_per_doc": 10.82
+        },
+        "scrubadub": {
+          "coverage_any": 0.0,
+          "precision_any": 0.0,
+          "supported_precision": 0.0,
+          "supported_recall": 0.0,
+          "supported_f1": 0.0,
+          "shared_precision": 0.0,
+          "shared_recall": 0.0,
+          "shared_f1": 0.0,
+          "coverage_any_ci": [
+            0.0,
+            0.0
+          ],
+          "supported_f1_ci": [
+            0.0,
+            0.0
+          ],
+          "shared_f1_ci": [
+            0.0,
+            0.0
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 0.25
+        },
+        "spacy_ner": {
+          "coverage_any": 0.1767,
+          "precision_any": 0.3136,
+          "supported_precision": 0.1002,
+          "supported_recall": 0.0544,
+          "supported_f1": 0.0705,
+          "shared_precision": 0.1025,
+          "shared_recall": 0.0332,
+          "shared_f1": 0.0502,
+          "coverage_any_ci": [
+            0.1545,
+            0.2007
+          ],
+          "supported_f1_ci": [
+            0.0547,
+            0.0874
+          ],
+          "shared_f1_ci": [
+            0.0337,
+            0.0678
+          ],
+          "cutoff": null,
+          "validation_f1_by_cutoff": null,
+          "ms_per_doc": 7.72
+        }
+      },
+      "coverage_by_gold_type": {
+        "LOC": {
+          "n": 389,
+          "cipher": 0.082,
+          "cipher+presidio": 0.141,
+          "presidio": 0.077,
+          "presidio_india": 0.077,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.172
+        },
+        "PER": {
+          "n": 484,
+          "cipher": 0.039,
+          "cipher+presidio": 0.11,
+          "presidio": 0.076,
+          "presidio_india": 0.076,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.165
+        },
+        "ORG": {
+          "n": 304,
+          "cipher": 0.072,
+          "cipher+presidio": 0.164,
+          "presidio": 0.099,
+          "presidio_india": 0.099,
+          "scrubadub": 0.0,
+          "spacy_ner": 0.201
+        }
+      }
+    }
+  },
+  "baseline_generated_at": "2026-12-19T04:02:52Z",
+  "baseline": {
+    "Gretel PII masking EN v1": {
+      "cipher": {
+        "coverage_any": 0.4626,
+        "precision_any": 0.8755,
+        "supported_precision": 0.8341,
+        "supported_recall": 0.5612,
+        "supported_f1": 0.6709,
+        "shared_precision": 0.8567,
+        "shared_recall": 0.6791,
+        "shared_f1": 0.7577,
+        "coverage_any_ci": [
+          0.4552,
+          0.4698
+        ],
+        "supported_f1_ci": [
+          0.6638,
+          0.6783
+        ],
+        "shared_f1_ci": [
+          0.7506,
+          0.7648
+        ],
+        "cutoff": 0.65,
+        "validation_f1_by_cutoff": {
+          "0.35": 0.567,
+          "0.45": 0.6656,
+          "0.5": 0.6656,
+          "0.55": 0.6677,
+          "0.65": 0.6679
+        },
+        "ms_per_doc": 2.46
+      }
+    },
+    "Naamapadam Hindi": {
+      "cipher": {
+        "coverage_any": 0.0876,
+        "precision_any": 0.7982,
+        "supported_precision": 0.711,
+        "supported_recall": 0.0788,
+        "supported_f1": 0.1419,
+        "shared_precision": 0.7306,
+        "shared_recall": 0.099,
+        "shared_f1": 0.1744,
+        "coverage_any_ci": [
+          0.0729,
+          0.1029
+        ],
+        "supported_f1_ci": [
+          0.1192,
+          0.1649
+        ],
+        "shared_f1_ci": [
+          0.1478,
+          0.2004
+        ],
+        "cutoff": 0.5,
+        "validation_f1_by_cutoff": {
+          "0.35": 0.1579,
+          "0.45": 0.1584,
+          "0.5": 0.1584,
+          "0.55": 0.1584,
+          "0.65": 0.1584
+        },
+        "ms_per_doc": 0.99
+      }
+    },
+    "Naamapadam Tamil": {
+      "cipher": {
+        "coverage_any": 0.0629,
+        "precision_any": 0.7576,
+        "supported_precision": 0.5758,
+        "supported_recall": 0.0476,
+        "supported_f1": 0.0879,
+        "shared_precision": 0.6765,
+        "shared_recall": 0.0515,
+        "shared_f1": 0.0958,
+        "coverage_any_ci": [
+          0.0481,
+          0.078
+        ],
+        "supported_f1_ci": [
+          0.0653,
+          0.1109
+        ],
+        "shared_f1_ci": [
+          0.0675,
+          0.1256
+        ],
+        "cutoff": 0.35,
+        "validation_f1_by_cutoff": {
+          "0.35": 0.1068,
+          "0.45": 0.1003,
+          "0.5": 0.1003,
+          "0.55": 0.1003,
+          "0.65": 0.1003
+        },
+        "ms_per_doc": 1.13
+      }
+    }
+  }
+}

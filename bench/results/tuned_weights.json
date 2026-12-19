@@ -1,0 +1,86 @@
+{
+  "dev_seed": 7,
+  "queries": 80,
+  "best": {
+    "weights": {
+      "dense": 0.2,
+      "bm25": 0.15,
+      "entity": 0.25,
+      "graph": 0.0,
+      "metadata": 0.05
+    },
+    "recall@5": 1.0,
+    "mrr": 1.0,
+    "ndcg@10": 1.0
+  },
+  "top5": [
+    {
+      "weights": {
+        "dense": 0.2,
+        "bm25": 0.15,
+        "entity": 0.25,
+        "graph": 0.0,
+        "metadata": 0.05
+      },
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    },
+    {
+      "weights": {
+        "dense": 0.2,
+        "bm25": 0.15,
+        "entity": 0.25,
+        "graph": 0.1,
+        "metadata": 0.05
+      },
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    },
+    {
+      "weights": {
+        "dense": 0.2,
+        "bm25": 0.15,
+        "entity": 0.4,
+        "graph": 0.0,
+        "metadata": 0.05
+      },
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    },
+    {
+      "weights": {
+        "dense": 0.2,
+        "bm25": 0.15,
+        "entity": 0.4,
+        "graph": 0.1,
+        "metadata": 0.05
+      },
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    },
+    {
+      "weights": {
+        "dense": 0.2,
+        "bm25": 0.25,
+        "entity": 0.15,
+        "graph": 0.0,
+        "metadata": 0.05
+      },
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    }
+  ],
+  "default_weights": {
+    "dense": 0.35,
+    "bm25": 0.25,
+    "graph": 0.1,
+    "entity": 0.25,
+    "metadata": 0.05
+  },
+  "default_rank": 30
+}

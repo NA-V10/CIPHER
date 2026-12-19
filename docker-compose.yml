@@ -1,0 +1,67 @@
+# Production-shaped local stack: Postgres (separate main and vault databases),
+# a one-shot migration job, and the API. Secrets come from .env (see .env.example)
+# and the master key from a file mounted as a Docker secret.
+#
+#   python -m cipher generate-master-key > secrets/master.key
+#   cp .env.example .env   # then set every password
+#   docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      CIPHER_MAIN_OWNER_PASSWORD: ${CIPHER_MAIN_OWNER_PASSWORD:?}
+      CIPHER_MAIN_APP_PASSWORD: ${CIPHER_MAIN_APP_PASSWORD:?}
+      CIPHER_VAULT_OWNER_PASSWORD: ${CIPHER_VAULT_OWNER_PASSWORD:?}
+      CIPHER_VAULT_APP_PASSWORD: ${CIPHER_VAULT_APP_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/10-cipher.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cipher_vault"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Not published to the host: only the app network can reach it.
+
+  migrate:
+    build: .
+    command: >
+      sh -c "python -m alembic -n main upgrade head &&
+             python -m alembic -n vault upgrade head"
+    environment:
+      CIPHER_ENV: prod
+      CIPHER_DATABASE_URL: postgresql+psycopg2://cipher_main_owner:${CIPHER_MAIN_OWNER_PASSWORD}@postgres:5432/cipher_main
+      CIPHER_VAULT_DATABASE_URL: postgresql+psycopg2://cipher_vault_owner:${CIPHER_VAULT_OWNER_PASSWORD}@postgres:5432/cipher_vault
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      CIPHER_ENV: prod
+      CIPHER_DATABASE_URL: postgresql+psycopg2://cipher_main_app:${CIPHER_MAIN_APP_PASSWORD}@postgres:5432/cipher_main
+      CIPHER_VAULT_DATABASE_URL: postgresql+psycopg2://cipher_vault_app:${CIPHER_VAULT_APP_PASSWORD}@postgres:5432/cipher_vault
+      CIPHER_MASTER_KEY_FILE: /run/secrets/cipher_master_key
+      CIPHER_REIDENTIFICATION_ENABLED: ${CIPHER_REIDENTIFICATION_ENABLED:-false}
+      CIPHER_LOG_LEVEL: ${CIPHER_LOG_LEVEL:-INFO}
+    secrets:
+      - cipher_master_key
+    ports:
+      - "127.0.0.1:${CIPHER_HTTP_PORT:-8000}:8000"   # bind to loopback; put a TLS proxy in front
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+secrets:
+  cipher_master_key:
+    file: ${CIPHER_MASTER_KEY_PATH:-./secrets/master.key}
+
+volumes:
+  pgdata:
