@@ -107,7 +107,7 @@ GENERIC = {"PERSON": "a person", "ORGANIZATION": "an organization", "LOCATION": 
            "EMPLOYEE_ID": "an employee identifier", "CUSTOMER_ID": "a customer identifier",
            "MEDICAL_RECORD": "a medical record number", "VEHICLE_ID": "a vehicle identifier",
            "DEVICE_ID": "a device identifier", "ID_NUMBER": "an identifier",
-           "USERNAME": "a username"}
+           "USERNAME": "a username", "NRP": "a nationality or group"}
 LABEL_TO_TYPE = {"ORG": "ORGANIZATION"}
 
 

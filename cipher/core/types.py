@@ -41,6 +41,7 @@ class EntityType(StrEnum):
     TAX_ID = "TAX_ID"
     ID_NUMBER = "ID_NUMBER"
     USERNAME = "USERNAME"
+    NRP = "NRP"                    # nationality, ethnic group or religion
     CUSTOM = "CUSTOM"
 
 
@@ -64,7 +65,7 @@ TOKEN_PREFIX: dict[str, str] = {
     "IP_ADDRESS": "ip", "URL": "u", "US_SSN": "ssn", "AADHAAR": "ad", "PAN": "pan",
     "PASSPORT": "pp", "MEDICAL": "m", "PROJECT": "pr", "EMPLOYEE_ID": "emp",
     "CUSTOMER_ID": "cu", "CUSTOM": "x", "MEDICAL_RECORD": "mrn", "VEHICLE_ID": "veh", "DEVICE_ID": "dev",
-    "NATIONAL_ID": "nid", "TAX_ID": "tax", "ID_NUMBER": "id", "USERNAME": "usr",
+    "NATIONAL_ID": "nid", "TAX_ID": "tax", "ID_NUMBER": "id", "USERNAME": "usr", "NRP": "nrp",
 }
 
 #: Display labels used in protected text (``ORG:o_124a``).
@@ -73,7 +74,8 @@ TOKEN_LABEL: dict[str, str] = {"ORGANIZATION": "ORG"}
 #: Aliases from external detectors (Presidio, GLiNER, spaCy) to canonical types.
 TYPE_ALIASES: dict[str, str] = {
     "PER": "PERSON", "PERSON": "PERSON", "NAME": "PERSON",
-    "ORG": "ORGANIZATION", "ORGANIZATION": "ORGANIZATION", "COMPANY": "ORGANIZATION", "NRP": "ORGANIZATION",
+    "ORG": "ORGANIZATION", "ORGANIZATION": "ORGANIZATION", "COMPANY": "ORGANIZATION",
+    "NRP": "NRP", "NORP": "NRP", "NATIONALITY": "NRP",
     "LOC": "LOCATION", "GPE": "LOCATION", "LOCATION": "LOCATION", "CITY": "LOCATION",
     "ADDRESS": "ADDRESS", "STREET_ADDRESS": "ADDRESS",
     "DATE_TIME": "DATE", "DATE": "DATE",
@@ -116,7 +118,7 @@ DEFAULT_RISK: dict[str, RiskLevel] = {
     "EMPLOYEE_ID": RiskLevel.MEDIUM, "CUSTOMER_ID": RiskLevel.MEDIUM, "CUSTOM": RiskLevel.MEDIUM,
     "MEDICAL_RECORD": RiskLevel.HIGH, "VEHICLE_ID": RiskLevel.MEDIUM, "DEVICE_ID": RiskLevel.MEDIUM,
     "NATIONAL_ID": RiskLevel.CRITICAL, "TAX_ID": RiskLevel.CRITICAL, "ID_NUMBER": RiskLevel.MEDIUM,
-    "USERNAME": RiskLevel.MEDIUM,
+    "USERNAME": RiskLevel.MEDIUM, "NRP": RiskLevel.HIGH,
 }
 
 

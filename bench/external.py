@@ -422,8 +422,13 @@ def render(res: dict) -> str:
           f"{' --limit ' + str(res['limit']) if res['limit'] else ''}. Tools: {res['tools']}.\n",
           "None of these datasets was written by the CIPHER authors. **Read the development history first:** "
           "CIPHER's English rules (names, dates, street suffixes, labelled identifiers) were developed by "
-          "studying Gretel's *validation* split, and its Hindi name lexicon was learned from Naamapadam's Hindi "
-          "validation split. Test splits were never used for development and were scored once. Presidio as "
+          "studying Gretel's *validation* split; rules for people mentioned in passing were developed on the "
+          "even-numbered sentences of Few-NERD's validation split (Wikipedia; not scored here); its Hindi name "
+          "lexicon was learned from Naamapadam's Hindi validation split. Test splits were never used for "
+          "development and were scored once. The choice to work on locations, prose dates, people mentioned "
+          "in passing and nationalities came from earlier TAB results, but no TAB text was read and nothing "
+          "was tuned on it. Nationality/religion predictions (`NRP`) count as false positives in every "
+          "type-strict view, since no dataset here labels that type. Presidio as "
           "shipped was never adapted to any of this data, so on Gretel and Naamapadam CIPHER has a home "
           "advantage. Two things in this report exist to measure without it:\n",
           "1. **`presidio_tuned`**: Presidio configured for the data with the same knowledge CIPHER got "

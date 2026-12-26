@@ -101,6 +101,7 @@ DEFAULT_POLICY: dict[str, Any] = {
         "IBAN": {"action": "redact"},
         "BANK_ACCOUNT": {"action": "redact"},
         "MEDICAL": {"action": "redact"},
+        "NRP": {"action": "redact"},
         "EMPLOYEE_ID": {"action": "stable_tokenize"},
         "CUSTOMER_ID": {"action": "stable_tokenize"},
         "MEDICAL_RECORD": {"action": "stable_tokenize"},

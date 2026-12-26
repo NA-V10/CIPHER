@@ -102,6 +102,27 @@ Each limitation below is stated as it is. None of them is solved by an interface
   and not after a date word ("in May", "since April"), or person grammar / a role word / a form label
   around them. At a sentence start without such context ("Will Price increase?") they are left out,
   so "Will Price joined" is found (via "joined") but a bare "Will Price." opening a sentence is not.
+* People mentioned in passing: role and kin words before a name ("his brother, Ahmet", "the sculptor
+  Anselm Toraine", "running back Frank Gorely"), ranks and offices ("Judge Venkel", "Inspector
+  Brandvik", "King Aldric"; not "General Motors" or "Queen Street"), grammar only people have ("Venkara
+  was born", "Nooraki died", "married Teodor Kalvanic"; not "The Government stated that"), initials
+  with person context ("the witness H.K. stated"), and a surname found on its own after the full
+  name appeared in the same document ("Frank Gorely … Gorely was named"; surnames that are everyday
+  words, such as "Green", are not spread). A bare unknown name with no context is still missed.
+  Developed on the even-numbered sentences of the Few-NERD validation split (Wikipedia, CC BY-SA 4.0,
+  used for development only, not shipped): person coverage 0.448 → 0.510 with PERSON precision 0.621 →
+  0.634. The odd-numbered sentences, not looked at while developing, moved the same way (0.457 →
+  0.509, precision 0.637 → 0.647). Gretel validation did not change (F1 0.855).
+* Nationalities, ethnic groups and religions (`NRP`, `cipher/detection/demographics.py`): a
+  hand-written word list ("Turkish", "Moldovans", "Chechen", "Roma", "Muslim", "Russian Orthodox").
+  Religion and ethnic origin are special-category data (GDPR Art. 9), so the default policy redacts
+  them. Country adjectives count only when they describe a person ("a Turkish national", "of Polish
+  descent", "he is Bulgarian"); "the Japanese destroyer", "the Turkish Government", "translated into
+  English", "Turkish Airlines" and "Christian Dunmore" are not tagged. Ethnic and religious words
+  count anywhere, so "a Buddhist temple" is tagged too. No dataset labels these, so precision was
+  judged by reading samples from Few-NERD and Gretel validation; it is not measured. Presidio's and
+  spaCy's NRP/NORP labels now map to `NRP` instead of `ORGANIZATION` (which also removes those
+  predictions from spaCy's organisation scores in the benchmark).
   Developed against Gretel's validation split.
 * US/UK street addresses: USPS Publication 28 street suffixes ("Gateway", "Crest", "Ramp") count only
   directly after "<house number> <Name>", and not when a lowercase noun follows ("3 Golf Club members").
@@ -109,17 +130,28 @@ Each limitation below is stated as it is. None of them is solved by an interface
   [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md) (Gretel English PII, Naamapadam Hindi and
   Tamil, and the held-out TAB court judgments).
 * **On held-out text, Presidio is better.** On TAB, whose text no tool was developed on, CIPHER covers
-  0.69 of the mentions that need masking (0.54 before the location and prose-date work), against 0.75
-  for Presidio as shipped and 0.86 for a transformer-based Presidio. CIPHER's F1 is 0.77 (was 0.74)
-  against Presidio's 0.84; its type-strict precision fell from 0.91 to 0.78. Coverage by type, CIPHER
-  against Presidio:
+  0.71 of the mentions that need masking, against 0.75 for Presidio as shipped and 0.86 for a
+  transformer-based Presidio. CIPHER's F1 is 0.76 against Presidio's 0.84.
+
+  | Run | Coverage | F1 | Type-strict precision |
+  |---|---|---|---|
+  | First run | 0.54 | 0.74 | 0.91 |
+  | + locations, prose dates | 0.69 | 0.77 | 0.78 |
+  | + people in passing, nationalities | 0.71 | 0.76 | 0.73 |
+
+  The latest step raised coverage but lowered F1. Its 141 nationality/religion predictions all count
+  as wrong, because TAB has no such type (precision without them: 0.76). Its person rules added 48
+  matched and 124 unmatched person predictions. Whether those 124 are errors or people TAB does not
+  ask to mask is unknown, because finding out would mean reading TAB.
+
+  Coverage by type, CIPHER against Presidio:
   - locations 0.71 against 0.82 (was 0.20);
   - dates written in prose 0.93 against 0.99 (was 0.74);
-  - people mentioned in passing 0.80 against 0.92;
-  - nationalities and other demographics 0.08 against 0.44.
+  - people mentioned in passing 0.85 against 0.92 (was 0.77);
+  - nationalities and other demographics 0.21 against 0.44 (was 0.08).
 
-  The decision to work on locations and dates came from the first TAB run, so TAB is no longer a
-  perfectly blind test for CIPHER; its rules and cutoffs were still built without reading TAB text.
+  These four gaps were chosen from TAB results, so TAB is no longer a perfectly blind test for
+  CIPHER. Its rules and cutoffs were still built without reading TAB text.
 
   CIPHER's lead on Gretel (F1 0.86 against 0.69) is measured on the dataset whose validation split its
   rules were developed on, so part of it is home advantage. A Presidio given the same knowledge finds

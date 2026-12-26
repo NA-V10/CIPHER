@@ -148,11 +148,44 @@ _I_COMMA = re.compile(r"(?:^|[\s.*])i,\s*$")
 MEDICAL_CTX = ("diagnosed", "suffers", "suffering", "treatment", "patient", "history of", "medication", "tested positive")
 
 
-#: Role words that directly precede a person's name.
-_ROLE_NOUNS = frozenset("patient customer client employee member tenant applicant student resident guest passenger "
-                        "candidate beneficiary claimant policyholder subscriber caller visitor nurse doctor "
-                        "physician colleague manager supervisor contractor driver user".split())
-_ROLE_BEFORE = re.compile(r"(?:^|[^\w])(?:" + "|".join(sorted(_ROLE_NOUNS)) + r")\s+$")
+#: Role words that directly precede a person's name: "patient Grace Hopper", "his brother, Ahmet",
+#: "the sculptor Anselm Toraine", "running back Frank Gore".
+_ROLE_NOUNS = frozenset("""
+patient customer client employee member tenant applicant student resident guest passenger candidate beneficiary
+claimant policyholder subscriber caller visitor nurse doctor physician colleague manager supervisor contractor
+driver user lawyer attorney solicitor barrister advocate prosecutor defendant plaintiff accused suspect victim
+witness detainee prisoner journalist reporter interpreter brother sister son daughter father mother husband wife
+widow widower uncle aunt cousin nephew niece grandson granddaughter grandfather grandmother fiancé fiancée
+boyfriend girlfriend friend neighbour neighbor teammate sculptor painter artist author writer poet novelist
+composer singer songwriter musician guitarist drummer vocalist actor actress director producer photographer
+architect designer engineer scientist physicist chemist biologist historian philosopher economist
+mathematician professor lecturer teacher priest pastor businessman businesswoman entrepreneur politician
+diplomat soldier pilot footballer striker goalkeeper midfielder boxer wrestler cyclist jockey coach champion
+player quarterback chairman chairwoman founder co-founder spokesman spokeswoman spokesperson
+""".split())
+_ROLE_BEFORE = re.compile(r"(?:^|[^\w])(?:" + "|".join(sorted(_ROLE_NOUNS)) + r"|running back),?\s+$")
+#: Ranks and offices written before a name: "Judge Tomas Venkel", "Inspector Brandvik", "King Aldric".
+_RANK_TITLES = frozenset("""
+judge justice inspector detective sergeant constable officer captain colonel general lieutenant commander
+admiral marshal president minister senator governor mayor ambassador chancellor commissioner councillor
+prosecutor king queen prince princess emperor empress tsar czar sultan duke duchess archduke baron baroness
+pope bishop archbishop cardinal rabbi imam sheikh professor
+""".split())
+#: Grammar right after a word that only people do: "Venkara was born", "Nooraki died", "X testified that".
+_PERSON_AFTER_STRONG = ("was born", "died", "married", "testified", "stated that", "alleged that", "complained that",
+                        "claimed that", "was arrested", "was detained", "was killed", "was sentenced", "was elected",
+                        "was appointed", "graduated", "retired", "resigned", "and his wife", "and her husband",
+                        "'s wife", "'s husband", "'s son", "'s daughter", "'s father", "'s mother", "'s brother",
+                        "'s sister", "'s lawyer", "'s death", "'s widow", "’s wife", "’s husband", "’s son",
+                        "’s daughter", "’s father", "’s mother", "’s brother", "’s sister", "’s lawyer",
+                        "’s death", "’s widow")
+#: Words before a name that only lead to a person: "married Teodor Kalvanic", "the son of Aldric".
+_PERSON_BEFORE_KIN = ("married", "son of", "daughter of", "wife of", "husband of", "widow of", "brother of",
+                      "sister of", "father of", "mother of", "child of", "children of", "parents of", "heir of")
+#: Initials standing for a person ("the witness H.K. stated") and abbreviations that are not people.
+_INITIALS_RE = re.compile(r"(?<![\w.])(?:[A-Z]\.){2,3}(?![\w.])")
+_NOT_INITIALS = frozenset("U.S. U.K. E.U. U.N. D.C. A.D. B.C. P.M. A.M. U.S.A. U.A.E. S.A. N.V. B.V. P.O. "
+                          "R.I.P. A.G. Q.C. K.C. M.P. M.D. B.A. M.A. B.S. M.S. J.D. I.D. T.V.".split())
 #: Stopwords that are also given names (Census list): kept only with person context, see _stopword_name.
 _NAME_STOPWORDS = frozenset({"will", "may", "april", "june", "august", "january", "september", "sunday"})
 _DATE_PREP = re.compile(r"(?:^|\W)(?:in|on|since|until|till|during|through|early|late|mid|next|last|this|every|"
@@ -219,8 +252,38 @@ class RuleNERDetector:
             return True
         return not (_SENT_START.search(text[max(0, start - 3):start]) or start == 0)
 
+    @staticmethod
+    def _namelike_after_rank(tokens: list) -> bool:
+        en = _en_names()
+        rest = [t[2].lower() for t in tokens[1:]]
+        nxt = rest[0]
+        if nxt in gz.STOPWORDS or rest[-1] in gz.ORG_SUFFIXES or rest[-1] in _PLACE_HEADS or rest[-1] in _DOC_NOUNS:
+            return False
+        if " ".join(rest) in _places() or " ".join(rest) in gz.LOCATIONS:
+            return False                                  # "Captain Cook" stays, "General Santos" (a city) not
+        return nxt in en.first or nxt in gz.FIRST_NAMES or nxt in en.surname or nxt not in en.wide_common
+
+    def _initials(self, text: str) -> list[Detection]:
+        """"the witness H.K. stated", "Mr A.B.": initials used in place of a name, with person context."""
+        out = []
+        for m in _INITIALS_RE.finditer(text):
+            if m.group(0) in _NOT_INITIALS:
+                continue
+            before = text[max(0, m.start() - 40):m.start()].lower()
+            after = text[m.end():m.end() + 40].lower()
+            sig = None
+            if _ends_with_phrase(before, tuple(gz.TITLES) + tuple(t + "." for t in gz.TITLES) + tuple(_RANK_TITLES)):
+                sig = "title"
+            elif _ROLE_BEFORE.search(before):
+                sig = "role_noun"
+            elif _starts_with_phrase(after, _PERSON_AFTER_STRONG):
+                sig = "after:strong"
+            if sig:
+                out.append(self._make(text, m.start(), m.end(), "PERSON", 0.7, ["initials", sig]))
+        return out
+
     def _latin(self, text: str, ctx: DetectionContext) -> list[Detection]:
-        out: list[Detection] = []
+        out: list[Detection] = self._initials(text)
         for m in _CAP_RUN.finditer(text):
             tokens = [(t.start() + m.start(), t.end() + m.start(), t.group(0)) for t in _TOKEN.finditer(m.group(0))]
             before_colon = bool(re.match(r"\s*\**\s*:", text[m.end():m.end() + 4]))
@@ -243,6 +306,10 @@ class RuleNERDetector:
                 nxt = tokens[1][2].lower()
                 if nxt in en.first or nxt in gz.FIRST_NAMES or nxt not in en.wide_common:
                     tokens.pop(0)
+            # "Judge Tomas Venkel", "King Aldric": a rank before a name is context ("General Motors",
+            # "Queen Street", "President Hotel" keep theirs: an everyday word or a place follows)
+            if len(tokens) > 1 and tokens[0][2].lower() in _RANK_TITLES and self._namelike_after_rank(tokens):
+                tokens.pop(0)
             # "Residents of Gdańsk": everyday words before "of" are not part of the place name
             low_toks = [t[2].lower() for t in tokens]
             if "of" in low_toks[1:-1]:
@@ -292,13 +359,25 @@ class RuleNERDetector:
             # "Grace", "Will", "Mark" are also everyday words: half weight without other evidence
             person += 0.25 if first in _en_names().ambiguous else 0.55; signals.append("gazetteer:first_name")
         title = _ends_with_phrase(before, tuple(gz.TITLES) + tuple(t + "." for t in gz.TITLES))
+        if not title and (rank := _ends_with_phrase(before, tuple(_RANK_TITLES))) \
+                and self._namelike_after_rank([None] + [(0, 0, w) for w in words]):
+            title = rank                                   # "Judge Venkel", "the inspector Brandvik"
         if title:
             person += 0.5; signals.append("title")
-        if (p := _ends_with_phrase(before, gz.PERSON_BEFORE_STRONG)):
+        if (p := _ends_with_phrase(before, gz.PERSON_BEFORE_STRONG + _PERSON_BEFORE_KIN)):
             person += 0.35; signals.append(f"before:{p}")
         elif (p := _ends_with_phrase(before, gz.PERSON_BEFORE)):
             person += 0.2; signals.append(f"before:{p}")
-        if (p := _starts_with_phrase(after, gz.PERSON_AFTER)):
+        strong_after = _starts_with_phrase(after, _PERSON_AFTER_STRONG)
+        if strong_after and all(w.lower() in _en_names().common and w.lower() not in _en_names().first
+                                and w.lower() not in _en_names().surname for w in words):
+            strong_after = None                            # "The Government stated that", "Police resigned"
+        if strong_after:
+            # an unknown word ("Venkara was born") is a name; an everyday one ("The Government stated
+            # that") gets no more than the grammar
+            unknown = all(w.lower() not in _en_names().wide_common for w in words) and low not in _places()
+            person += 0.6 if unknown else 0.45; signals.append(f"after:{strong_after}")
+        elif (p := _starts_with_phrase(after, gz.PERSON_AFTER)):
             person += 0.25; signals.append(f"after:{p}")
         namelike = 2 <= len(words) <= 3 and last not in gz.ORG_SUFFIXES and \
             all(w.replace("-", "").replace("'", "").isalpha() for w in words)
@@ -309,12 +388,14 @@ class RuleNERDetector:
         parts = [w.lower() for w in words if not _INITIAL.fullmatch(w)]
         # person grammar already found ("… wrote", "met with …") protects ordinary-looking names
         name_evidence = any(x.startswith("after:") for x in signals) or \
-            _ends_with_phrase(before, gz.PERSON_BEFORE_STRONG) is not None
+            _ends_with_phrase(before, gz.PERSON_BEFORE_STRONG + _PERSON_BEFORE_KIN) is not None
         # "Patient Grace Hopper", "the tenant Mark Rivers": a role word right before a two-part name whose
         # last word is a surname (or not an English word); "customer Grace Period" and "Customer Success" stay out
-        if _ROLE_BEFORE.search(before) and len(parts) > 1 and \
-                (parts[-1] in en.surname or parts[-1] not in en.wide_common):
-            person += 0.3; signals.append("role_noun")
+        # A single word counts only when it is no English word ("his wife, Selmara"; "the patient Grace").
+        if _ROLE_BEFORE.search(before) and parts and low not in _places() and low not in gz.LOCATIONS and \
+                ((len(parts) > 1 and (parts[-1] in en.surname or parts[-1] not in en.wide_common)) or
+                 (len(parts) == 1 and (parts[0] not in en.wide_common or parts[0] in en.first))):
+            person += 0.45 if len(parts) == 1 else 0.3; signals.append("role_noun")
             name_evidence = True
         if en.first and parts and last not in gz.ORG_SUFFIXES and len(parts) <= 4 and \
                 all(w.replace("-", "").replace("'", "").isalpha() for w in parts):
@@ -414,7 +495,7 @@ class RuleNERDetector:
             else:
                 person += prior
         if at_sentence_start and not any(s.startswith(("gazetteer", "title", "org_suffix")) for s in signals) \
-                and not namelike:
+                and not namelike and not strong_after:
             person *= 0.8; org *= 0.8
 
         scores = {"PERSON": person, "ORGANIZATION": org, "LOCATION": loc}

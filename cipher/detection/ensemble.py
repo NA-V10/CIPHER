@@ -14,6 +14,7 @@ from cipher.detection.identifiers import LabelledIdDetector
 from cipher.detection.base import DetectionContext, Detector, make
 from cipher.detection.calibration import Calibrator
 from cipher.detection.gazetteer import STOPWORDS
+from cipher.detection.demographics import DemographicDetector
 from cipher.detection.custom import CustomRecognizer, CustomRecognizerDetector
 from cipher.detection.ner import RuleNERDetector
 from cipher.detection.patterns import PatternDetector
@@ -28,6 +29,15 @@ log = logging.getLogger("cipher.detection")
 FAIL_CLOSED = {"regex", "secret", "field_context", "address", "identifier"}
 SECRET_THRESHOLD = 0.3
 PROPAGATE_TYPES = {"PERSON", "ORGANIZATION", "LOCATION", "PROJECT"}
+
+
+def _surname_ok(w: str) -> bool:
+    """A surname worth labelling on its own: capitalised, not an initial, and not an everyday word
+    ("Mark Green ... the Green Party" must not spread)."""
+    from cipher.detection.ner import _en_names
+    w = w.rstrip(".,")
+    return len(w) >= 3 and w[0].isupper() and w[1:].islower() is not False and w.lower() not in STOPWORDS \
+        and w.lower() not in _en_names().common
 
 
 class DetectionFailed(CipherError):
@@ -48,7 +58,7 @@ class DetectionEngine:
                  verifier: Verifier | None = None, threshold: float = 0.5) -> None:
         self.detectors: list[Detector] = detectors or [
             PatternDetector(), SecretDetector(), StructuredFieldDetector(), AddressDetector(), LabelledIdDetector(),
-            RuleNERDetector(),
+            RuleNERDetector(), DemographicDetector(),
         ]
         self.calibrator = calibrator or Calibrator()
         self.verifier = verifier if verifier is not None else HeuristicVerifier()
@@ -148,6 +158,8 @@ class DetectionEngine:
             if d.entity_type == "PERSON" and len(parts) >= 2 and len(parts[0]) >= 3 and parts[0][0].isupper() \
                     and parts[0].lower() not in STOPWORDS:
                 surfaces.append(parts[0])  # "Tovan Varadan ... Tovan presented": the given name alone
+            if d.entity_type == "PERSON" and len(parts) >= 2 and _surname_ok(parts[-1]):
+                surfaces.append(parts[-1])  # "Frank Gorely ... when Gorely was named": the surname alone
             for surface in surfaces:
                 key = (d.entity_type, surface)
                 if key in seen or len(surface) < 3:

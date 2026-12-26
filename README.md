@@ -52,10 +52,11 @@ entities  PERSON:p_1368b50b works_at ORG:o_da247e89
 
 ### Highlights
 
-- 🔍 **Layered detection** of 32 entity types: validated IDs (Aadhaar with Verhoeff, PAN, cards with
+- 🔍 **Layered detection** of 33 entity types: validated IDs (Aadhaar with Verhoeff, PAN, cards with
   Luhn, IBAN, SSN), secrets and tokens, Indian and US/UK addresses (including keyword-less ones like
   *"Flat 3B, Sunrise Apartments, Indiranagar"*), labelled identifiers (MRN, employee/customer IDs,
-  VINs, usernames), and names and organisations in **English, Hindi and Tamil**.
+  VINs, usernames), places, dates written in prose, nationalities, ethnic groups and religions, and
+  names and organisations in **English, Hindi and Tamil**.
 - 🔐 **HMAC-SHA256 tokens** derived per tenant *and* per entity type: the same person gets the same token
   everywhere in a tenant and a different one in every other tenant. A plain SHA-256 table can be
   reversed by guessing likely values; these tokens can't be without the tenant key.
@@ -390,13 +391,16 @@ All numbers are reproducible from this repository with
 
 > **Short version.** On data like what it was developed on, CIPHER is more precise than Presidio and
 > 5–90× faster. On held-out text it has never seen, Presidio still finds more (coverage 0.75 against
-> 0.69, F1 0.84 against 0.77), although adding locations and prose dates narrowed the gap. **Do not run
+> 0.71, F1 0.84 against 0.76), although adding locations, prose dates, people mentioned in passing
+> and nationalities narrowed the coverage gap. **Do not run
 > CIPHER alone on unfamiliar text** without checking it on a sample first.
 
 ### How the comparison was made fair
 
 - **Home advantage, stated up front.** CIPHER's English rules were developed by studying Gretel's
-  *validation* split, and its Hindi name list was learned from Naamapadam's validation split. Presidio
+  *validation* split and, for people mentioned in passing, half of the
+  [Few-NERD](https://github.com/thunlp/Few-NERD) validation split (Wikipedia sentences). Its Hindi
+  name list was learned from Naamapadam's validation split. Presidio
   as shipped was never adapted to either dataset. Test splits were never used for development.
 - **Presidio given the same knowledge** (`presidio_tuned`, [bench/presidio_tuned.py](bench/presidio_tuned.py)):
   - a transformer NER model, chosen on Gretel validation from three candidates;
@@ -416,39 +420,44 @@ All numbers are reproducible from this repository with
 127 judgments, 5,112 mentions the annotators marked as needing masking.
 
 > **How "held out" TAB still is.** TAB's text was never read while writing rules, and no cutoff was
-> chosen on it. However, the *choice* to work on locations and prose dates came from the first TAB
-> run. That is a weak form of feedback, so the CIPHER figures below are slightly optimistic. The
-> location gazetteer (GeoNames) and the date patterns were built and checked on Gretel validation and
-> hand-written cases only.
+> chosen on it. However, the *choice* to work on locations, prose dates, people mentioned in passing
+> and nationalities came from earlier TAB runs. That is a weak form of feedback, so the CIPHER figures
+> below are slightly optimistic. The rules were built and checked on Gretel validation, Few-NERD
+> validation and hand-written cases only.
 
 | System | Coverage | Precision | F1 | F1 strict |
 |---|---|---|---|---|
-| CIPHER | 0.693 (0.662–0.727) | **0.776** | 0.774 (0.757–0.793) | 0.575 |
-| **Presidio as shipped** | 0.748 (0.715–0.780) | 0.742 | **0.837** (0.823–0.851) | **0.656** |
+| CIPHER | 0.710 (0.680–0.742) | 0.735 | 0.757 (0.738–0.777) | 0.558 |
+| **Presidio as shipped** | 0.748 (0.715–0.780) | **0.742** | **0.837** (0.823–0.851) | **0.656** |
 | Presidio tuned | **0.858** (0.829–0.882) | 0.522 | 0.674 | 0.475 |
-| spaCy `en_core_web_lg` | 0.846 | 0.518 | 0.666 | 0.488 |
-| CIPHER + Presidio | 0.808 | 0.631 | 0.727 | 0.561 |
+| spaCy `en_core_web_lg` | 0.846 | 0.531 | 0.676 | 0.496 |
+| CIPHER + Presidio | 0.807 | 0.631 | 0.725 | 0.562 |
 
 <sub>Precision here is type-strict precision on each tool's supported types. Coverage counts any
 overlapping prediction, whatever its label.</sub>
 
 **Presidio wins here, outside the confidence intervals.** The losses are concentrated in a few types:
 
-| Type, as annotated | CIPHER | Presidio |
-|---|---|---|
-| Type, as annotated | CIPHER before | CIPHER now | Presidio |
-|---|---|---|---|
-| Dates written in prose (2,454) | 0.74 | 0.93 | 0.99 |
-| Locations (336) | 0.20 | 0.71 | 0.82 |
-| People mentioned in passing (718) | 0.77 | 0.80 | 0.92 |
-| People who are *direct* identifiers (233) | 0.94 | 0.97 | 0.98 |
-| Organisations (576) | – | 0.37 | 0.17 |
-| Demographics, e.g. nationality (167) | – | 0.08 | 0.44 |
-| Case/application numbers (140) | 0.00 | 0.00 | 0.01 |
+| Type, as annotated | CIPHER first run | + places, prose dates | + people, nationalities (now) | Presidio |
+|---|---|---|---|---|
+| Dates written in prose (2,454) | 0.74 | 0.93 | 0.93 | 0.99 |
+| Locations (336) | 0.20 | 0.71 | 0.71 | 0.82 |
+| People mentioned in passing (718) | 0.77 | 0.80 | 0.85 | 0.92 |
+| People who are *direct* identifiers (233) | 0.94 | 0.97 | 0.99 | 0.98 |
+| Organisations (576) | – | 0.37 | 0.38 | 0.17 |
+| Demographics, e.g. nationality (167) | – | 0.08 | 0.21 | 0.44 |
+| Case/application numbers (140) | 0.00 | 0.00 | 0.00 | 0.01 |
 
-The extra coverage cost some precision (0.909 → 0.776), because CIPHER now also tags dates and places
-that TAB's annotators did not consider identifying. On TAB's *direct* identifiers (the values that
-must always be masked) the tools are close: CIPHER 0.609, Presidio 0.620. Nobody catches case numbers.
+**More coverage, lower precision.** Type-strict precision went 0.909 → 0.776 → 0.735:
+- CIPHER now also tags dates and places that TAB's annotators did not consider identifying.
+- TAB has no nationality type, so all 141 nationality/religion predictions count as wrong. Without
+  them, precision would be 0.758.
+- The person rules added 172 person predictions on TAB: 48 match a labelled person, and 124 match
+  none. These might be people TAB does not mark as needing masking, or real errors. Telling them
+  apart would mean reading TAB, which would end its use as a held-out test.
+
+On TAB's *direct* identifiers (the values that must always be masked) the tools are level: CIPHER
+0.618, Presidio 0.620. Nobody catches case numbers.
 
 ### Gretel PII-masking EN v1 (CIPHER developed on its validation split)
 
@@ -456,11 +465,11 @@ must always be masked) the tools are close: CIPHER 0.609, Presidio 0.620. Nobody
 
 | System | Coverage | Precision (any) | F1 | F1 strict | F1, types both support |
 |---|---|---|---|---|---|
-| **CIPHER** | 0.852 (0.847–0.858) | **0.925** | **0.854** | **0.749** | **0.892** |
+| **CIPHER** | 0.853 (0.848–0.858) | **0.924** | **0.854** | **0.749** | **0.892** |
 | Presidio as shipped | 0.600 | 0.860 | 0.691 | 0.563 | 0.691 |
 | **Presidio tuned** | **0.905** (0.900–0.909) | 0.846 | 0.693 | 0.582 | 0.724 |
-| CIPHER + Presidio | 0.887 | 0.881 | 0.820 | 0.718 | 0.843 |
-| spaCy `en_core_web_lg` | 0.427 | 0.693 | 0.500 | 0.340 | 0.603 |
+| CIPHER + Presidio | 0.887 | 0.880 | 0.820 | 0.718 | 0.843 |
+| spaCy `en_core_web_lg` | 0.427 | 0.693 | 0.503 | 0.342 | 0.603 |
 | scrubadub | 0.145 | 0.984 | 0.735 | 0.733 | 0.741 |
 
 Tuned Presidio finds *more* PII than CIPHER even here, but with many more false or mislabelled spans.
@@ -561,9 +570,10 @@ CIPHER reduces exposure. It does not make data anonymous. The main gaps today:
 
 - **Pseudonymisation ≠ anonymisation.** Protected text and its embeddings are still personal data
   under most regimes. Combinations such as role + organisation + city can re-identify someone.
-- **Weaker than Presidio on unfamiliar text.** On held-out court judgments (TAB), CIPHER covers 69%
-  of what must be masked, against 75% for Presidio. It still misses people mentioned in passing,
-  nationalities, case numbers and places with fewer than 15,000 inhabitants. Run CIPHER together with an NER model (`CIPHER_ENABLE_PRESIDIO=true`) when your text is
+- **Weaker than Presidio on unfamiliar text.** On held-out court judgments (TAB), CIPHER covers 71%
+  of what must be masked, against 75% for Presidio, and its F1 is lower (0.76 against 0.84). It
+  misses more people mentioned in passing, nationalities and other demographic details, case numbers,
+  and places with fewer than 15,000 inhabitants. Run CIPHER together with an NER model (`CIPHER_ENABLE_PRESIDIO=true`) when your text is
   not like its development data, and measure on a sample first.
 - **Rule-based name detection** misses unfamiliar names with no context. A record that starts with a
   bare invented name ("Ilsa Marrow, PAN …") is missed, while "Name: Ilsa Marrow" is caught.

@@ -31,6 +31,7 @@ DEFAULT_PARAMS: dict[str, tuple[float, float]] = {
     "registry": (8.0, -4.0),
     "address": (9.0, -4.5),
     "identifier": (8.0, -4.0),
+    "demographic": (9.0, -4.5),
 }
 
 
