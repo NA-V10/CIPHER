@@ -36,3 +36,19 @@ def test_cutoffs_are_declared_before_results():
     assert "ORGANIZATION" not in ext.SUPPORTED["presidio"]
     assert ext.SHARED <= ext.SUPPORTED["cipher"] and ext.SHARED <= ext.SUPPORTED["presidio"]
     assert ext.GRETEL_MAP["ssn"] == "US_SSN"
+
+
+def test_strict_view_needs_exact_span_after_trimming():
+    text = "Contact: Jane Roe. Mail jane@example.test now"
+    gold = [("PERSON", 9, 17, "name"), ("EMAIL", 24, 41, "email")]
+    pred = [("PERSON", 9, 18), ("EMAIL", 24, 36)]            # "Jane Roe." (trailing dot ok), truncated email
+    m = {k: float(v) for k, v in ext._metrics(np.array(ext.doc_rows(pred, gold, {"PERSON", "EMAIL"}, text),
+                                                        dtype=float)).items()}
+    assert m["supported_recall"] == pytest.approx(1.0)       # overlap view: both count
+    assert m["strict_recall"] == pytest.approx(0.5)          # strict view: only the name matches exactly
+
+
+def test_tuned_presidio_shares_cipher_label_vocabulary():
+    from bench.presidio_tuned import _context_words
+    assert "mrn" in _context_words("MEDICAL_RECORD") and "employee" in _context_words("EMPLOYEE_ID")
+    assert ext.SUPPORTED["presidio_tuned"] >= {"MEDICAL_RECORD", "EMPLOYEE_ID", "PERSON", "DATE"}

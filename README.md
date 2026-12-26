@@ -70,8 +70,10 @@ entities  PERSON:p_1368b50b works_at ORG:o_da247e89
   before it leaves the API.
 - 📜 **Versioned policy engine:** per-type actions (`stable_tokenize`, `redact`, `generalize`,
   `remove`, `keep`) with invariants. You can't configure "keep" for a critical type such as a secret.
-- 📊 **Measured, not claimed:** a reproducible benchmark plus third-party datasets (Gretel, AI4Bharat
-  Naamapadam) with confidence intervals, compared against Presidio, spaCy and scrubadub.
+- 📊 **Measured, not claimed:** reproducible benchmarks on third-party data (Gretel, AI4Bharat
+  Naamapadam, and the held-out Text Anonymization Benchmark), with confidence intervals and strict
+  span matching, against Presidio (as shipped *and* tuned), spaCy and scrubadub. That includes the
+  results where CIPHER loses.
 
 ---
 
@@ -382,34 +384,97 @@ Full list: [.env.example](.env.example).
 
 ## 📊 Benchmarks
 
-All numbers below are reproducible from this repository. Development and tuning used **validation
-splits only**; test splits were scored once.
+All numbers are reproducible from this repository with
+`pip install -r requirements-bench.txt`, `python -m bench.external --download` and
+`python -m bench.external`. Full report with per-type tables: [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md).
 
-### Third-party data (what you should trust most)
+> **Short version.** On data like what it was developed on, CIPHER is more precise than Presidio and
+> 5–90× faster. On held-out text it has never seen, Presidio finds clearly more. CIPHER is precise but
+> misses much of the prose-style PII, so **do not run CIPHER alone on unfamiliar text** without
+> checking it on a sample first.
 
-`python -m bench.external --download && python -m bench.external`
+### How the comparison was made fair
 
-**Gretel PII-masking EN v1, test split (5,000 documents, 95% bootstrap intervals)**
+- **Home advantage, stated up front.** CIPHER's English rules were developed by studying Gretel's
+  *validation* split, and its Hindi name list was learned from Naamapadam's validation split. Presidio
+  as shipped was never adapted to either dataset. Test splits were never used for development.
+- **Presidio given the same knowledge** (`presidio_tuned`, [bench/presidio_tuned.py](bench/presidio_tuned.py)):
+  - a transformer NER model, chosen on Gretel validation from three candidates;
+  - India recognizers;
+  - ID recognizers built from CIPHER's own label vocabulary as Presidio context words;
+  - overlap resolution.
+- **A held-out dataset:** [TAB](https://github.com/NorskRegnesentral/text-anonymization-benchmark),
+  127 real court judgments annotated for anonymisation. Neither tool was developed or tuned on it.
+  Every tool runs at the cutoff it got on Gretel validation.
+- **Same scorer for everyone:**
+  - cutoffs tuned on validation by the same rule;
+  - overlap *and* strict exact-span matching;
+  - 95% bootstrap intervals over documents.
 
-| System | Coverage | Precision | F1 (supported types) | F1 (types both support) |
+### Held out: TAB court judgments (the fairest test)
+
+127 judgments, 5,112 mentions the annotators marked as needing masking.
+
+| System | Coverage | Precision | F1 | F1 strict |
 |---|---|---|---|---|
-| **CIPHER** | **0.849** (0.843–0.854) | **0.929** | **0.856** (0.852–0.861) | **0.895** |
-| CIPHER + Presidio | 0.886 | 0.881 | 0.820 | 0.843 |
-| Microsoft Presidio | 0.600 | 0.860 | 0.691 | 0.691 |
-| Presidio + India recognizers | 0.602 | 0.860 | 0.690 | 0.691 |
-| spaCy `en_core_web_lg` | 0.427 | 0.693 | 0.500 | 0.603 |
-| scrubadub | 0.145 | 0.984 | 0.735 | 0.741 |
+| CIPHER | 0.540 (0.506–0.572) | **0.909** | 0.736 (0.713–0.762) | 0.526 |
+| **Presidio as shipped** | 0.748 (0.715–0.780) | 0.742 | **0.837** (0.823–0.851) | **0.656** |
+| Presidio tuned | **0.858** (0.829–0.882) | 0.522 | 0.674 | 0.475 |
+| spaCy `en_core_web_lg` | 0.846 | 0.518 | 0.666 | 0.488 |
+| CIPHER + Presidio | 0.802 | 0.633 | 0.726 | 0.566 |
 
-**AI4Bharat Naamapadam, test splits (people, organisations, locations in news text)**
+<sub>Precision here is type-strict precision on each tool's supported types. Coverage counts any
+overlapping prediction, whatever its label.</sub>
+
+**Presidio wins here, outside the confidence intervals.** The losses are concentrated in a few types:
+
+| Type, as annotated | CIPHER | Presidio |
+|---|---|---|
+| Dates written in prose (2,454) | 0.74 | 0.99 |
+| Locations (336) | 0.20 | 0.82 |
+| People mentioned in passing (718) | 0.77 | 0.92 |
+| People who are *direct* identifiers (233) | 0.94 | 0.98 |
+| Case/application numbers (140) | 0.00 | 0.01 |
+
+On TAB's *direct* identifiers (the values that must always be masked) the tools are close: CIPHER
+0.588, Presidio 0.620. Nobody catches case numbers.
+
+### Gretel PII-masking EN v1 (CIPHER developed on its validation split)
+
+5,000 test documents.
+
+| System | Coverage | Precision (any) | F1 | F1 strict | F1, types both support |
+|---|---|---|---|---|---|
+| **CIPHER** | 0.849 (0.843–0.854) | **0.929** | **0.856** (0.852–0.861) | **0.750** | **0.895** |
+| Presidio as shipped | 0.600 | 0.860 | 0.691 | 0.563 | 0.691 |
+| **Presidio tuned** | **0.905** (0.900–0.909) | 0.846 | 0.693 | 0.582 | 0.724 |
+| CIPHER + Presidio | 0.886 | 0.881 | 0.820 | 0.718 | 0.843 |
+| spaCy `en_core_web_lg` | 0.427 | 0.693 | 0.500 | 0.340 | 0.603 |
+| scrubadub | 0.145 | 0.984 | 0.735 | 0.733 | 0.741 |
+
+Tuned Presidio finds *more* PII than CIPHER even here, but with many more false or mislabelled spans.
+CIPHER leads on precision and F1, and that lead is partly home advantage.
+
+### Hindi and Tamil: AI4Bharat Naamapadam (Hindi list learned on validation)
 
 | System | Hindi coverage | Hindi F1 | Tamil coverage | Tamil F1 |
 |---|---|---|---|---|
 | **CIPHER** | **0.358** | **0.493** | 0.062 | 0.088 |
 | Presidio | 0.101 | 0.063 | 0.082 | 0.048 |
-| spaCy | 0.173 | 0.081 | 0.177 | 0.071 |
+| spaCy | 0.173 | 0.081 | **0.177** | 0.071 |
 
-On CPU, CIPHER runs at about 2–3 ms per Gretel document, roughly 8–15× faster than Presidio on the
-same machine; absolute times depend on hardware. Full report: [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md).
+Presidio and spaCy ship no Hindi or Tamil models, so this shows CIPHER covers a gap, not that it beats
+them. Tamil is weak for every tool.
+
+### Speed
+
+Measured on the same 2-thread CPU in the same run. Absolute times depend on hardware.
+
+| | Gretel (short documents) | TAB (long judgments) |
+|---|---|---|
+| CIPHER | 3 ms/doc | 39 ms/doc |
+| Presidio as shipped | 18 ms/doc | 211 ms/doc |
+| Presidio tuned (transformer) | 286 ms/doc | 4,173 ms/doc |
 
 ### CIPHER-Bench (synthetic, end to end)
 
@@ -485,6 +550,10 @@ CIPHER reduces exposure. It does not make data anonymous. The main gaps today:
 
 - **Pseudonymisation ≠ anonymisation.** Protected text and its embeddings are still personal data
   under most regimes. Combinations such as role + organisation + city can re-identify someone.
+- **Weaker than Presidio on unfamiliar text.** On held-out court judgments (TAB), CIPHER covers 54%
+  of what must be masked, against 75% for Presidio. It misses most locations and many dates written
+  in prose. Run CIPHER together with an NER model (`CIPHER_ENABLE_PRESIDIO=true`) when your text is
+  not like its development data, and measure on a sample first.
 - **Rule-based name detection** misses unfamiliar names with no context. A record that starts with a
   bare invented name ("Ilsa Marrow, PAN …") is missed, while "Name: Ilsa Marrow" is caught.
 - **Tamil coverage is low** (0.06 on Naamapadam). Treat Tamil as experimental.
@@ -501,7 +570,8 @@ The complete list, with what is verified and what isn't: [DEVELOPMENT_STATUS.md]
 
 - [ ] Cloud KMS-backed KEK (AWS KMS, GCP KMS, Vault Transit) and a key-ceremony guide
 - [ ] Vault as a separate service with its own network policy
-- [ ] GLiNER evaluated *inside* the ensemble, for English and Tamil
+- [ ] Close the held-out gap: locations and prose dates (TAB), then GLiNER *inside* the ensemble for
+      English and Tamil, measured on TAB without tuning on it
 - [ ] Normalising obfuscated input before detection; folding homoglyphs
 - [ ] pgvector backend for multi-worker deployments
 - [ ] Calibration fitted on labelled real (consented) data

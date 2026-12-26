@@ -8,3 +8,7 @@ scrubadub==2.0.1
 pandas==3.0.3
 pyarrow==26.0.1
 numpy==2.4.6
+# Presidio with a transformer NER model (presidio_tuned in bench.external; CPU wheels are enough)
+torch==2.16.0
+transformers==4.57.6
+spacy-huggingface-pipelines==0.0.4

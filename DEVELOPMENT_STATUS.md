@@ -92,7 +92,18 @@ Each limitation below is stated as it is. None of them is solved by an interface
   directly after "<house number> <Name>", and not when a lowercase noun follows ("3 Golf Club members").
 * Detection on third-party data is far below the synthetic benchmark: see
   [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md) (Gretel English PII, Naamapadam Hindi and
-  Tamil).
+  Tamil, and the held-out TAB court judgments).
+* **On held-out text, Presidio is better.** On TAB, which no tool was developed on, CIPHER covers 0.54
+  of the mentions that need masking, against 0.75 for Presidio as shipped and 0.86 for a
+  transformer-based Presidio. CIPHER's F1 is 0.74 against Presidio's 0.84. The largest gaps are:
+  - locations (0.20 against 0.82);
+  - dates written in prose (0.74 against 0.99);
+  - people mentioned in passing (0.77 against 0.92).
+
+  CIPHER's lead on Gretel (F1 0.86 against 0.69) is measured on the dataset whose validation split its
+  rules were developed on, so part of it is home advantage. A Presidio given the same knowledge finds
+  more PII than CIPHER even there, though less precisely. Nobody detects case or application numbers
+  ("no. 36110/97").
 * Labelled identifiers (`cipher/detection/identifiers.py`): a value next to a label such as "MRN:",
   "Patient ID", "Employee ID", "Customer #", "Licence plate", "VIN", "Device ID", "IMEI",
   "National ID", "Tax ID", "Username:" (also a label before several values, "Account numbers A and B"), known prefixes
