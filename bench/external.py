@@ -444,7 +444,9 @@ def render(res: dict) -> str:
           f"* **F1 shared**: type-strict, on the types CIPHER and Presidio both claim ({', '.join(sorted(SHARED))}).\n"]
     if sel.get("candidates"):
         md.append("Presidio model selection (first 300 Gretel validation documents, best cutoff each): " +
-                  ", ".join(f"`{m}` F1 {v['validation_f1']}" for m, v in sel["candidates"].items()) + ".\n")
+                  ", ".join(f"`{m}` F1 {v['validation_f1']}" for m, v in sel["candidates"].items()) +
+                  (f" (selection made in the run of {sel['selected_in_run']} and reused via `--tuned-model`)"
+                   if sel.get("selected_in_run") else "") + ".\n")
     for ds_name, d in res["datasets"].items():
         how = ("held out: cutoffs frozen from Gretel validation" if d.get("held_out")
                else f"cutoffs chosen on {d['n_val_docs']} validation documents")

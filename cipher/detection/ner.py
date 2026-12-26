@@ -16,7 +16,10 @@ from cipher.core.models import Detection
 from cipher.detection import gazetteer as gz
 from cipher.detection.base import DetectionContext, make
 
-_CAP_WORD = r"[A-Z][a-zA-Z]*(?:-[A-Z]?[a-zA-Z]+)?"
+# Latin letters incl. accented and Latin Extended-A ("Kraków", "Diyarbakır", "Gdańsk", "José", "Müller")
+_UP = "A-Z\u00c0-\u00d6\u00d8-\u00de\u0100-\u017f"
+_LO = "a-zA-Z\u00df-\u00f6\u00f8-\u00ff\u0100-\u017f"
+_CAP_WORD = rf"[{_UP}][{_LO}]*(?:-[{_UP}]?[{_LO}]+)?"
 _CAP_RUN = re.compile(
     r"(?<![\w@./])" + _CAP_WORD +
     # a middle initial ("Deanna M. Christensen") may sit between capitalised words
@@ -85,6 +88,37 @@ def _en_names() -> _EnNames:
         _EN = _EnNames()
     return _EN
 
+
+_PLACES: dict | None = None
+
+
+def _places() -> dict:
+    """GeoNames countries, states/provinces and cities >= 15,000 inhabitants: name -> (kind, population)
+    (see ``python -m bench.build_locations``)."""
+    global _PLACES
+    if _PLACES is None:
+        try:
+            d = json.loads((Path(__file__).parent / "data" / "locations.json").read_text(encoding="utf-8"))
+            _PLACES = {k: tuple(v) for k, v in d.get("places", {}).items()}
+        except (OSError, ValueError):
+            _PLACES = {}
+    return _PLACES
+
+
+def _place_ambiguous(low: str) -> bool:
+    """"Reading", "Florence", "Victoria", "Mobile": a place name that is also an everyday word or a
+    person's name needs location context."""
+    en = _en_names()
+    words = low.split()
+    return any(w in en.common or w in en.first or w in en.surname or w in gz.FIRST_NAMES or w in gz.STOPWORDS
+               for w in words) and not (len(words) > 1 and low in _places() and _places()[low][0] == "country")
+
+
+#: context that introduces a place: "born in", "lives in", "the city of"
+_LOC_BEFORE_STRONG = ("born in", "lives in", "living in", "lived in", "based in", "located in", "resident in",
+                      "residing in", "resides in", "moved to", "travelled to", "traveled to", "city of", "town of",
+                      "village of", "province of", "region of", "district of", "state of", "near", "outside",
+                      "arrived in", "returned to", "detained in", "held in", "born at")
 
 #: Form labels that introduce a person: "Name:", "**Patient:**", "Full Name -", "Bill To:", "Consignee:".
 _PERSON_LABEL = re.compile(
@@ -209,6 +243,14 @@ class RuleNERDetector:
                 nxt = tokens[1][2].lower()
                 if nxt in en.first or nxt in gz.FIRST_NAMES or nxt not in en.wide_common:
                     tokens.pop(0)
+            # "Residents of Gdańsk": everyday words before "of" are not part of the place name
+            low_toks = [t[2].lower() for t in tokens]
+            if "of" in low_toks[1:-1]:
+                k = len(low_toks) - 1 - low_toks[::-1].index("of")
+                tail = " ".join(low_toks[k + 1:])
+                en = _en_names()
+                if tail in _places() and all(w in en.common for w in low_toks[:k]):
+                    tokens = tokens[k + 1:]
             if not tokens:
                 continue
             # "Kerry Booker Ship To: …": the words right before ':' are the next field's label
@@ -325,12 +367,32 @@ class RuleNERDetector:
         if ambiguous and _ends_with_phrase(before, gz.NOT_ORG_CONTEXT):
             org -= 0.5; signals.append("negative:common_noun_context")
 
+        place = None if (low in gz.LOCATIONS or low.replace(" ", "-") in gz.LOCATIONS) else _places().get(low)
         if low in gz.LOCATIONS or low.replace(" ", "-") in gz.LOCATIONS:
             loc += 0.65; signals.append("gazetteer:location")
             if org < 0.6:
                 org *= 0.5  # "at Chennai" is a location, not an employer
-        if (p := _ends_with_phrase(before, gz.LOC_BEFORE)) and loc > 0:
-            loc += 0.15; signals.append(f"before:{p}")
+        elif place:
+            kind, pop = place
+            big = kind in ("country", "admin1") or pop >= 100_000
+            amb = _place_ambiguous(low)
+            loc += (0.35 if big else 0.2) if amb else (0.65 if big else 0.5)
+            signals.append("gazetteer:place" + (":ambiguous" if amb else ""))
+            if not amb and org < 0.6:
+                org *= 0.5
+        if loc > 0:
+            if (p := _ends_with_phrase(before, _LOC_BEFORE_STRONG)):
+                loc += 0.3; signals.append(f"before:{p}")
+            elif (p := _ends_with_phrase(before, gz.LOC_BEFORE)):
+                loc += 0.15; signals.append(f"before:{p}")
+            # "Diyarbakır, Turkey" / "Lyon (France)": a place next to a country or region
+            nxt = re.match(r"\s*[,(]\s*([A-Z][\w'’-]+(?:\s+[A-Z][\w'’-]+){0,2})", text[end:end + 40])
+            prv = re.search(r"([A-Z][\w'’-]+(?:\s+[A-Z][\w'’-]+){0,2})\s*,\s*$", text[max(0, start - 40):start])
+            q_next = _places().get(nxt.group(1).lower()) if nxt else None
+            q_prev = _places().get(prv.group(1).lower()) if prv else None
+            if (q_next and q_next[0] in ("country", "admin1")) or \
+                    (q_prev and (place or ("",))[0] in ("country", "admin1")):
+                loc += 0.3; signals.append("near_place")   # "Lyon, France" / the "France" in it
 
         # Structural prior: in Latin-script text a capitalised run that is not at a sentence start
         # (or a multi-token run anywhere) is a proper noun. Unknown names get their prior from this.

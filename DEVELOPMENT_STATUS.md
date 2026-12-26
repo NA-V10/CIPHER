@@ -76,7 +76,22 @@ Each limitation below is stated as it is. None of them is solved by an interface
   transfer. **Licence:** Naamapadam's dataset card says CC0-1.0 but its loader script says
   CC BY-NC 4.0; confirm before shipping the derived list in a commercial product.
 * Dates: numeric (`/`, `-`, `.`; day-first, month-first and year-first), month-name and ISO 8601
-  timestamps. A time written on its own ("10:22 AM") is deliberately not detected.
+  timestamps, and dates written in prose:
+  - "March 1998", "12-13 March 1998", "3rd of March 1998", "on 3 June", "June 5";
+  - "the 1990s";
+  - a year or month after a temporal word: "in 1998", "since 1994", "between 1994 and 1997",
+    "in the summer of 1999", "in September".
+
+  A year with no temporal word ("scored 1999 points") and a year followed by a count noun
+  ("in 2000 cases", "2000 euros") are not dates. A time written on its own ("10:22 AM") is
+  deliberately not detected.
+* Locations: GeoNames countries, states/provinces and cities of 15,000+ inhabitants
+  (`cipher/detection/data/locations.json`, CC BY 4.0, rebuilt by `python -m bench.build_locations`),
+  plus accented Latin names ("Kraków", "Diyarbakır"). Place names that are also everyday words or
+  people's names ("Reading", "Florence", "Victoria", "Turkey") count only with location context:
+  "lives in", "born in", "near", or "City, Country". Places smaller than 15,000 inhabitants and
+  regions GeoNames does not list are not found as locations. Developed with hand-written
+  probes and Gretel validation; TAB was not used.
 * English names: rule-based, using US Census first-name (1990) and surname (2010) lists
   (`cipher/detection/data/en_names.json`, public domain, rebuilt by `python -m bench.build_en_names`),
   form labels ("Name:", "Patient:", "Bill To:"), name grammar ("I, <name>, born", "<name>, DOB") and a
@@ -93,12 +108,18 @@ Each limitation below is stated as it is. None of them is solved by an interface
 * Detection on third-party data is far below the synthetic benchmark: see
   [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md) (Gretel English PII, Naamapadam Hindi and
   Tamil, and the held-out TAB court judgments).
-* **On held-out text, Presidio is better.** On TAB, which no tool was developed on, CIPHER covers 0.54
-  of the mentions that need masking, against 0.75 for Presidio as shipped and 0.86 for a
-  transformer-based Presidio. CIPHER's F1 is 0.74 against Presidio's 0.84. The largest gaps are:
-  - locations (0.20 against 0.82);
-  - dates written in prose (0.74 against 0.99);
-  - people mentioned in passing (0.77 against 0.92).
+* **On held-out text, Presidio is better.** On TAB, whose text no tool was developed on, CIPHER covers
+  0.69 of the mentions that need masking (0.54 before the location and prose-date work), against 0.75
+  for Presidio as shipped and 0.86 for a transformer-based Presidio. CIPHER's F1 is 0.77 (was 0.74)
+  against Presidio's 0.84; its type-strict precision fell from 0.91 to 0.78. Coverage by type, CIPHER
+  against Presidio:
+  - locations 0.71 against 0.82 (was 0.20);
+  - dates written in prose 0.93 against 0.99 (was 0.74);
+  - people mentioned in passing 0.80 against 0.92;
+  - nationalities and other demographics 0.08 against 0.44.
+
+  The decision to work on locations and dates came from the first TAB run, so TAB is no longer a
+  perfectly blind test for CIPHER; its rules and cutoffs were still built without reading TAB text.
 
   CIPHER's lead on Gretel (F1 0.86 against 0.69) is measured on the dataset whose validation split its
   rules were developed on, so part of it is home advantage. A Presidio given the same knowledge finds

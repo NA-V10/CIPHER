@@ -1,6 +1,6 @@
 # CIPHER-Bench report
 
-Generated 2026-12-19T16:11:50.480374+00:00 by `python -m bench.run --seed 42 --people 40`. All figures below are produced by that run; rerunning with the same seed reproduces the datasets exactly (latencies vary by machine).
+Generated 2026-12-26T05:23:51.605685+00:00 by `python -m bench.run --seed 42 --people 40`. All figures below are produced by that run; rerunning with the same seed reproduces the datasets exactly (latencies vary by machine).
 
 ## Environment
 
@@ -25,12 +25,12 @@ Type-strict scores need the right label (a phone tagged `UK_NHS` is a miss). The
 | detector | precision | recall | F1 | precision (any type) | coverage (any type) | exact span acc. | ms/doc |
 |---|---|---|---|---|---|---|---|
 | regex_only | 1.0 | 0.4211 | 0.5926 | 1.0 | 0.4211 | 1.0 | 0.138 |
-| cipher_ensemble | 1.0 | 0.9868 | 0.9934 | 1.0 | 0.9868 | 1.0 | 2.726 |
-| cipher_ensemble+presidio | 0.9974 | 0.9947 | 0.996 | 1.0 | 0.9974 | 0.9868 | 20.303 |
-| presidio | 0.7079 | 0.6632 | 0.6848 | 1.0 | 0.6868 | 0.9802 | 11.823 |
-| presidio_india | 0.73 | 0.7684 | 0.7487 | 1.0 | 0.7868 | 0.9829 | 8.953 |
-| scrubadub | 1.0 | 0.1579 | 0.2727 | 1.0 | 0.2105 | 0.6667 | 0.154 |
-| spacy_ner | 0.7378 | 0.5553 | 0.6336 | 0.9406 | 0.6947 | 0.9052 | 6.913 |
+| cipher_ensemble | 1.0 | 0.9868 | 0.9934 | 1.0 | 0.9868 | 1.0 | 2.094 |
+| cipher_ensemble+presidio | 0.9974 | 0.9947 | 0.996 | 1.0 | 0.9974 | 0.9868 | 12.602 |
+| presidio | 0.7079 | 0.6632 | 0.6848 | 1.0 | 0.6868 | 0.9802 | 8.345 |
+| presidio_india | 0.73 | 0.7684 | 0.7487 | 1.0 | 0.7868 | 0.9829 | 8.357 |
+| scrubadub | 1.0 | 0.1579 | 0.2727 | 1.0 | 0.2105 | 0.6667 | 0.16 |
+| spacy_ner | 0.7378 | 0.5553 | 0.6336 | 0.9406 | 0.6947 | 0.9052 | 5.404 |
 
 Recall by type:
 
@@ -47,13 +47,13 @@ Recall by type:
 ### multilingual (102 gold spans)
 | detector | precision | recall | F1 | precision (any type) | coverage (any type) | exact span acc. | ms/doc |
 |---|---|---|---|---|---|---|---|
-| regex_only | 1.0 | 0.2941 | 0.4545 | 1.0 | 0.2941 | 1.0 | 0.212 |
-| cipher_ensemble | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.043 |
-| cipher_ensemble+presidio | 0.9612 | 0.9706 | 0.9659 | 0.9806 | 1.0 | 0.9798 | 8.981 |
-| presidio | 0.4568 | 0.3627 | 0.4044 | 0.9753 | 0.4706 | 0.9459 | 9.293 |
-| presidio_india | 0.4568 | 0.3627 | 0.4044 | 0.9753 | 0.4706 | 0.9459 | 9.367 |
-| scrubadub | 1.0 | 0.2941 | 0.4545 | 1.0 | 0.2941 | 1.0 | 0.076 |
-| spacy_ner | 0.7045 | 0.3039 | 0.4247 | 0.9545 | 0.4216 | 0.9032 | 5.734 |
+| regex_only | 1.0 | 0.2941 | 0.4545 | 1.0 | 0.2941 | 1.0 | 0.125 |
+| cipher_ensemble | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.654 |
+| cipher_ensemble+presidio | 0.9612 | 0.9706 | 0.9659 | 0.9806 | 1.0 | 0.9798 | 8.692 |
+| presidio | 0.4568 | 0.3627 | 0.4044 | 0.9753 | 0.4706 | 0.9459 | 6.904 |
+| presidio_india | 0.4568 | 0.3627 | 0.4044 | 0.9753 | 0.4706 | 0.9459 | 7.012 |
+| scrubadub | 1.0 | 0.2941 | 0.4545 | 1.0 | 0.2941 | 1.0 | 0.075 |
+| spacy_ner | 0.7045 | 0.3039 | 0.4247 | 0.9545 | 0.4216 | 0.9032 | 4.988 |
 
 Recall by type:
 
@@ -81,7 +81,7 @@ Multilingual recall by language (CIPHER): en 1.0, hi 1.0, ta 1.0, mixed 1.0
 
 | precision | recall | F1 | exact span acc. | false-positive rate on negatives | ms/MB (address-dense) | ms/MB (plain prose) |
 |---|---|---|---|---|---|---|
-| 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 1405.5 | 237.5 |
+| 1.0 | 1.0 | 1.0 | 1.0 | 0.0 | 3657.5 | 247.8 |
 
 Recall by format: hi 1.0, in_cross 1.0, in_flat 1.0, in_full 1.0, in_sector 1.0, in_street 1.0, keywordless 1.0, lowercase 1.0, ta 1.0, uk 1.0, us 1.0
 
@@ -92,13 +92,13 @@ Same address set. *ADDRESS recall* needs an `ADDRESS` label; *fully masked* mean
 
 | detector | ADDRESS recall | fully masked | char coverage | ADDRESS FP rate (negatives) | ms/doc |
 |---|---|---|---|---|---|
-| regex_only | 0.0 | 0.0 | 0.0 | 0.0 | 0.082 |
-| cipher_ensemble | 1.0 | 1.0 | 1.0 | 0.0 | 1.447 |
-| cipher_ensemble+presidio | 1.0 | 1.0 | 1.0 | 0.0 | 10.192 |
-| presidio | 0.0 | 0.025 | 0.3398 | 0.0 | 8.612 |
-| presidio_india | 0.0 | 0.025 | 0.3398 | 0.0 | 8.901 |
-| scrubadub | 0.0 | 0.0 | 0.0014 | 0.0 | 0.158 |
-| spacy_ner | 0.0 | 0.05 | 0.5123 | 0.0 | 5.913 |
+| regex_only | 0.0 | 0.0 | 0.0 | 0.0 | 0.099 |
+| cipher_ensemble | 1.0 | 1.0 | 1.0 | 0.0 | 1.114 |
+| cipher_ensemble+presidio | 1.0 | 1.0 | 1.0 | 0.0 | 9.577 |
+| presidio | 0.0 | 0.025 | 0.3398 | 0.0 | 7.897 |
+| presidio_india | 0.0 | 0.025 | 0.3398 | 0.0 | 8.077 |
+| scrubadub | 0.0 | 0.0 | 0.0014 | 0.0 | 0.138 |
+| spacy_ner | 0.0 | 0.05 | 0.5123 | 0.0 | 5.733 |
 
 ### Adversarial cases
 | case | detected |
@@ -125,10 +125,10 @@ Corpus: 88 documents, 172 queries (by_email, conceptual, manager_by_name, projec
 | O_original_unprotected | 0.7811 | 0.9974 | 1.0 | 0.9079 | 0.932 | 1.0 | 1.0 | 1.0 |
 | A_regex_placeholder_masking | 0.5194 | 0.7939 | 0.8256 | 0.6716 | 0.7103 | 0.796 | 0.8256 | 0.9891 |
 | B_presidio_redaction | 0.0834 | 0.3114 | 0.3947 | 0.1973 | 0.2439 | 0.3122 | 0.3947 | 0.3913 |
-| C_presidio_stable_tokens | 0.752 | 0.9916 | 0.9942 | 0.8725 | 0.9033 | 0.9942 | 0.9942 | 0.9783 |
+| C_presidio_stable_tokens | 0.7055 | 0.9916 | 0.9942 | 0.8519 | 0.8882 | 0.9942 | 0.9942 | 0.9674 |
 | B*_cipher_detection_redaction | 0.0601 | 0.1893 | 0.2603 | 0.1384 | 0.1661 | 0.1898 | 0.2603 | 0.2174 |
-| C*_cipher_detection_stable_tokens | 0.6125 | 0.8521 | 0.8779 | 0.7324 | 0.7684 | 0.8543 | 0.8779 | 0.7935 |
-| D_cipher_semantic_masking | 0.7171 | 0.9974 | 1.0 | 0.8629 | 0.898 | 1.0 | 1.0 | 0.9891 |
+| C*_cipher_detection_stable_tokens | 0.6067 | 0.8637 | 0.8721 | 0.7392 | 0.7727 | 0.866 | 0.8721 | 0.8261 |
+| D_cipher_semantic_masking | 0.7753 | 0.9974 | 1.0 | 0.8983 | 0.9244 | 1.0 | 1.0 | 0.9891 |
 | E_cipher_dual_view_hybrid | 0.8508 | 0.9974 | 1.0 | 0.9428 | 0.9577 | 1.0 | 1.0 | 1.0 |
 
 
@@ -143,7 +143,7 @@ RPI = Recall@K(protected) / Recall@K(O: same retriever on original text).
 | B_presidio_redaction | 0.125 | 0.963 | 0.025 | 0.125 | 0.775 |
 | C_presidio_stable_tokens | 1.0 | 0.963 | 0.975 | 1.0 | 1.0 |
 | B*_cipher_detection_redaction | 0.125 | 0.963 | 0.025 | 0.2 | 0.175 |
-| C*_cipher_detection_stable_tokens | 1.0 | 0.963 | 0.7 | 0.7 | 0.975 |
+| C*_cipher_detection_stable_tokens | 1.0 | 0.963 | 0.675 | 0.75 | 1.0 |
 | D_cipher_semantic_masking | 1.0 | 0.963 | 1.0 | 1.0 | 1.0 |
 | E_cipher_dual_view_hybrid | 1.0 | 0.963 | 1.0 | 1.0 | 1.0 |
 
@@ -166,15 +166,15 @@ Entity consistency (all full-name mentions of a person share one token, CIPHER):
 ## Performance
 | metric | value |
 |---|---|
-| ingest_latency_ms_p50 | 57.11 |
-| ingest_latency_ms_p95 | 114.318 |
-| ingest_throughput_docs_per_s | 7.23 |
+| ingest_latency_ms_p50 | 48.378 |
+| ingest_latency_ms_p95 | 73.298 |
+| ingest_throughput_docs_per_s | 9.79 |
 | note_throughput | includes the six baseline systems indexing the same documents in the same loop |
-| tokenization_resolution_share_of_pipeline | 0.6105 |
-| embedding_ms_per_doc_p50 | 1.487 |
-| retrieval_latency_ms_p50 | 11.417 |
-| retrieval_latency_ms_p95 | 18.498 |
-| peak_python_memory_mb_during_ingest | 4.2 |
+| tokenization_resolution_share_of_pipeline | 0.5966 |
+| embedding_ms_per_doc_p50 | 1.009 |
+| retrieval_latency_ms_p50 | 8.191 |
+| retrieval_latency_ms_p95 | 12.341 |
+| peak_python_memory_mb_during_ingest | 4.22 |
 
 
 ## Interpretation and limits

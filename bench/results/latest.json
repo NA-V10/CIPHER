@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T16:11:50.480374+00:00",
+  "generated_at": "2026-12-26T05:23:51.605685+00:00",
   "seed": 42,
   "people": 40,
   "environment": {
@@ -70,7 +70,7 @@
           "PERSON": 0.964,
           "PHONE": 1.0
         },
-        "ms_per_doc": 2.726
+        "ms_per_doc": 2.094
       },
       "cipher_ensemble+presidio": {
         "precision": 0.9974,
@@ -96,7 +96,7 @@
           "PERSON": 0.986,
           "PHONE": 1.0
         },
-        "ms_per_doc": 20.303
+        "ms_per_doc": 12.602
       },
       "presidio": {
         "precision": 0.7079,
@@ -122,7 +122,7 @@
           "PERSON": 0.943,
           "PHONE": 1.0
         },
-        "ms_per_doc": 11.823
+        "ms_per_doc": 8.345
       },
       "presidio_india": {
         "precision": 0.73,
@@ -148,7 +148,7 @@
           "PERSON": 0.943,
           "PHONE": 1.0
         },
-        "ms_per_doc": 8.953
+        "ms_per_doc": 8.357
       },
       "scrubadub": {
         "precision": 1.0,
@@ -174,7 +174,7 @@
           "PERSON": 0.0,
           "PHONE": 1.0
         },
-        "ms_per_doc": 0.154
+        "ms_per_doc": 0.16
       },
       "spacy_ner": {
         "precision": 0.7378,
@@ -200,7 +200,7 @@
           "PERSON": 0.943,
           "PHONE": 0.0
         },
-        "ms_per_doc": 6.913
+        "ms_per_doc": 5.404
       }
     },
     "multilingual": {
@@ -223,7 +223,7 @@
           "PERSON": 0.0,
           "PHONE": 1.0
         },
-        "ms_per_doc": 0.212
+        "ms_per_doc": 0.125
       },
       "cipher_ensemble": {
         "precision": 1.0,
@@ -244,7 +244,7 @@
           "PERSON": 1.0,
           "PHONE": 1.0
         },
-        "ms_per_doc": 1.043
+        "ms_per_doc": 1.654
       },
       "cipher_ensemble+presidio": {
         "precision": 0.9612,
@@ -265,7 +265,7 @@
           "PERSON": 1.0,
           "PHONE": 1.0
         },
-        "ms_per_doc": 8.981
+        "ms_per_doc": 8.692
       },
       "presidio": {
         "precision": 0.4568,
@@ -286,7 +286,7 @@
           "PERSON": 0.361,
           "PHONE": 0.0
         },
-        "ms_per_doc": 9.293
+        "ms_per_doc": 6.904
       },
       "presidio_india": {
         "precision": 0.4568,
@@ -307,7 +307,7 @@
           "PERSON": 0.361,
           "PHONE": 0.0
         },
-        "ms_per_doc": 9.367
+        "ms_per_doc": 7.012
       },
       "scrubadub": {
         "precision": 1.0,
@@ -328,7 +328,7 @@
           "PERSON": 0.0,
           "PHONE": 1.0
         },
-        "ms_per_doc": 0.076
+        "ms_per_doc": 0.075
       },
       "spacy_ner": {
         "precision": 0.7045,
@@ -349,7 +349,7 @@
           "PERSON": 0.361,
           "PHONE": 0.0
         },
-        "ms_per_doc": 5.734
+        "ms_per_doc": 4.988
       }
     },
     "multilingual_recall_by_language_cipher": {
@@ -438,8 +438,8 @@
         "uk": 1.0,
         "us": 1.0
       },
-      "detector_ms_per_mb_address_dense": 1405.5,
-      "detector_ms_per_mb_plain_prose": 237.5
+      "detector_ms_per_mb_address_dense": 3657.5,
+      "detector_ms_per_mb_plain_prose": 247.8
     },
     "calibration_fit": {
       "method": "ner_rules",
@@ -452,49 +452,49 @@
         "fully_masked": 0.0,
         "char_coverage": 0.0,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 0.082
+        "ms_per_doc": 0.099
       },
       "cipher_ensemble": {
         "address_recall_typed": 1.0,
         "fully_masked": 1.0,
         "char_coverage": 1.0,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 1.447
+        "ms_per_doc": 1.114
       },
       "cipher_ensemble+presidio": {
         "address_recall_typed": 1.0,
         "fully_masked": 1.0,
         "char_coverage": 1.0,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 10.192
+        "ms_per_doc": 9.577
       },
       "presidio": {
         "address_recall_typed": 0.0,
         "fully_masked": 0.025,
         "char_coverage": 0.3398,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 8.612
+        "ms_per_doc": 7.897
       },
       "presidio_india": {
         "address_recall_typed": 0.0,
         "fully_masked": 0.025,
         "char_coverage": 0.3398,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 8.901
+        "ms_per_doc": 8.077
       },
       "scrubadub": {
         "address_recall_typed": 0.0,
         "fully_masked": 0.0,
         "char_coverage": 0.0014,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 0.158
+        "ms_per_doc": 0.138
       },
       "spacy_ner": {
         "address_recall_typed": 0.0,
         "fully_masked": 0.05,
         "char_coverage": 0.5123,
         "address_fp_rate_on_negatives": 0.0,
-        "ms_per_doc": 5.913
+        "ms_per_doc": 5.733
       }
     },
     "presidio_available": true,
@@ -649,11 +649,11 @@
         "answerability@3": 0.3913
       },
       "C_presidio_stable_tokens": {
-        "recall@1": 0.752,
+        "recall@1": 0.7055,
         "recall@5": 0.9916,
         "recall@10": 0.9942,
-        "mrr": 0.8725,
-        "ndcg@10": 0.9033,
+        "mrr": 0.8519,
+        "ndcg@10": 0.8882,
         "by_kind": {
           "role_by_name": {
             "recall@1": 0.875,
@@ -663,11 +663,11 @@
             "ndcg@10": 0.9445
           },
           "project_by_name": {
-            "recall@1": 0.525,
+            "recall@1": 0.4,
             "recall@5": 1.0,
             "recall@10": 1.0,
-            "mrr": 0.7175,
-            "ndcg@10": 0.7891
+            "mrr": 0.6583,
+            "ndcg@10": 0.7456
           },
           "by_email": {
             "recall@1": 1.0,
@@ -677,11 +677,11 @@
             "ndcg@10": 1.0
           },
           "manager_by_name": {
-            "recall@1": 0.7,
+            "recall@1": 0.625,
             "recall@5": 0.975,
             "recall@10": 0.975,
-            "mrr": 0.8083,
-            "ndcg@10": 0.8504
+            "mrr": 0.7792,
+            "ndcg@10": 0.8293
           },
           "conceptual": {
             "recall@1": 0.4454,
@@ -693,7 +693,7 @@
         },
         "rpi@5": 0.9942,
         "rpi@10": 0.9942,
-        "answerability@3": 0.9783
+        "answerability@3": 0.9674
       },
       "B*_cipher_detection_redaction": {
         "recall@1": 0.0601,
@@ -743,25 +743,25 @@
         "answerability@3": 0.2174
       },
       "C*_cipher_detection_stable_tokens": {
-        "recall@1": 0.6125,
-        "recall@5": 0.8521,
-        "recall@10": 0.8779,
-        "mrr": 0.7324,
-        "ndcg@10": 0.7684,
+        "recall@1": 0.6067,
+        "recall@5": 0.8637,
+        "recall@10": 0.8721,
+        "mrr": 0.7392,
+        "ndcg@10": 0.7727,
         "by_kind": {
           "role_by_name": {
-            "recall@1": 0.775,
-            "recall@5": 0.975,
+            "recall@1": 0.75,
+            "recall@5": 1.0,
             "recall@10": 1.0,
-            "mrr": 0.8502,
-            "ndcg@10": 0.8869
+            "mrr": 0.8329,
+            "ndcg@10": 0.8742
           },
           "project_by_name": {
-            "recall@1": 0.3,
-            "recall@5": 0.7,
+            "recall@1": 0.375,
+            "recall@5": 0.75,
             "recall@10": 0.775,
-            "mrr": 0.4573,
-            "ndcg@10": 0.5351
+            "mrr": 0.5331,
+            "ndcg@10": 0.5936
           },
           "by_email": {
             "recall@1": 1.0,
@@ -771,11 +771,11 @@
             "ndcg@10": 1.0
           },
           "manager_by_name": {
-            "recall@1": 0.425,
-            "recall@5": 0.7,
-            "recall@10": 0.7,
-            "mrr": 0.5417,
-            "ndcg@10": 0.5819
+            "recall@1": 0.35,
+            "recall@5": 0.675,
+            "recall@10": 0.675,
+            "mrr": 0.5125,
+            "ndcg@10": 0.5551
           },
           "conceptual": {
             "recall@1": 0.4454,
@@ -785,16 +785,16 @@
             "ndcg@10": 1.0
           }
         },
-        "rpi@5": 0.8543,
-        "rpi@10": 0.8779,
-        "answerability@3": 0.7935
+        "rpi@5": 0.866,
+        "rpi@10": 0.8721,
+        "answerability@3": 0.8261
       },
       "D_cipher_semantic_masking": {
-        "recall@1": 0.7171,
+        "recall@1": 0.7753,
         "recall@5": 0.9974,
         "recall@10": 1.0,
-        "mrr": 0.8629,
-        "ndcg@10": 0.898,
+        "mrr": 0.8983,
+        "ndcg@10": 0.9244,
         "by_kind": {
           "role_by_name": {
             "recall@1": 1.0,
@@ -804,11 +804,11 @@
             "ndcg@10": 1.0
           },
           "project_by_name": {
-            "recall@1": 0.375,
+            "recall@1": 0.525,
             "recall@5": 1.0,
             "recall@10": 1.0,
-            "mrr": 0.6521,
-            "ndcg@10": 0.7414
+            "mrr": 0.7396,
+            "ndcg@10": 0.8066
           },
           "by_email": {
             "recall@1": 1.0,
@@ -818,11 +818,11 @@
             "ndcg@10": 1.0
           },
           "manager_by_name": {
-            "recall@1": 0.575,
+            "recall@1": 0.675,
             "recall@5": 1.0,
             "recall@10": 1.0,
-            "mrr": 0.7583,
-            "ndcg@10": 0.82
+            "mrr": 0.8229,
+            "ndcg@10": 0.8685
           },
           "conceptual": {
             "recall@1": 0.4454,
@@ -890,15 +890,15 @@
     },
     "entity_consistency_cipher": 1.0,
     "performance": {
-      "ingest_latency_ms_p50": 57.11,
-      "ingest_latency_ms_p95": 114.318,
-      "ingest_throughput_docs_per_s": 7.23,
+      "ingest_latency_ms_p50": 48.378,
+      "ingest_latency_ms_p95": 73.298,
+      "ingest_throughput_docs_per_s": 9.79,
       "note_throughput": "includes the six baseline systems indexing the same documents in the same loop",
-      "tokenization_resolution_share_of_pipeline": 0.6105,
-      "embedding_ms_per_doc_p50": 1.487,
-      "retrieval_latency_ms_p50": 11.417,
-      "retrieval_latency_ms_p95": 18.498,
-      "peak_python_memory_mb_during_ingest": 4.2
+      "tokenization_resolution_share_of_pipeline": 0.5966,
+      "embedding_ms_per_doc_p50": 1.009,
+      "retrieval_latency_ms_p50": 8.191,
+      "retrieval_latency_ms_p95": 12.341,
+      "peak_python_memory_mb_during_ingest": 4.22
     },
     "corpus": {
       "documents": 88,
@@ -934,6 +934,6 @@
     }
   },
   "timing_s": {
-    "detection_suite": 21.13
+    "detection_suite": 17.99
   }
 }

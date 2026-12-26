@@ -389,9 +389,9 @@ All numbers are reproducible from this repository with
 `python -m bench.external`. Full report with per-type tables: [docs/BENCHMARK_EXTERNAL.md](docs/BENCHMARK_EXTERNAL.md).
 
 > **Short version.** On data like what it was developed on, CIPHER is more precise than Presidio and
-> 5–90× faster. On held-out text it has never seen, Presidio finds clearly more. CIPHER is precise but
-> misses much of the prose-style PII, so **do not run CIPHER alone on unfamiliar text** without
-> checking it on a sample first.
+> 5–90× faster. On held-out text it has never seen, Presidio still finds more (coverage 0.75 against
+> 0.69, F1 0.84 against 0.77), although adding locations and prose dates narrowed the gap. **Do not run
+> CIPHER alone on unfamiliar text** without checking it on a sample first.
 
 ### How the comparison was made fair
 
@@ -415,13 +415,19 @@ All numbers are reproducible from this repository with
 
 127 judgments, 5,112 mentions the annotators marked as needing masking.
 
+> **How "held out" TAB still is.** TAB's text was never read while writing rules, and no cutoff was
+> chosen on it. However, the *choice* to work on locations and prose dates came from the first TAB
+> run. That is a weak form of feedback, so the CIPHER figures below are slightly optimistic. The
+> location gazetteer (GeoNames) and the date patterns were built and checked on Gretel validation and
+> hand-written cases only.
+
 | System | Coverage | Precision | F1 | F1 strict |
 |---|---|---|---|---|
-| CIPHER | 0.540 (0.506–0.572) | **0.909** | 0.736 (0.713–0.762) | 0.526 |
+| CIPHER | 0.693 (0.662–0.727) | **0.776** | 0.774 (0.757–0.793) | 0.575 |
 | **Presidio as shipped** | 0.748 (0.715–0.780) | 0.742 | **0.837** (0.823–0.851) | **0.656** |
 | Presidio tuned | **0.858** (0.829–0.882) | 0.522 | 0.674 | 0.475 |
 | spaCy `en_core_web_lg` | 0.846 | 0.518 | 0.666 | 0.488 |
-| CIPHER + Presidio | 0.802 | 0.633 | 0.726 | 0.566 |
+| CIPHER + Presidio | 0.808 | 0.631 | 0.727 | 0.561 |
 
 <sub>Precision here is type-strict precision on each tool's supported types. Coverage counts any
 overlapping prediction, whatever its label.</sub>
@@ -430,14 +436,19 @@ overlapping prediction, whatever its label.</sub>
 
 | Type, as annotated | CIPHER | Presidio |
 |---|---|---|
-| Dates written in prose (2,454) | 0.74 | 0.99 |
-| Locations (336) | 0.20 | 0.82 |
-| People mentioned in passing (718) | 0.77 | 0.92 |
-| People who are *direct* identifiers (233) | 0.94 | 0.98 |
-| Case/application numbers (140) | 0.00 | 0.01 |
+| Type, as annotated | CIPHER before | CIPHER now | Presidio |
+|---|---|---|---|
+| Dates written in prose (2,454) | 0.74 | 0.93 | 0.99 |
+| Locations (336) | 0.20 | 0.71 | 0.82 |
+| People mentioned in passing (718) | 0.77 | 0.80 | 0.92 |
+| People who are *direct* identifiers (233) | 0.94 | 0.97 | 0.98 |
+| Organisations (576) | – | 0.37 | 0.17 |
+| Demographics, e.g. nationality (167) | – | 0.08 | 0.44 |
+| Case/application numbers (140) | 0.00 | 0.00 | 0.01 |
 
-On TAB's *direct* identifiers (the values that must always be masked) the tools are close: CIPHER
-0.588, Presidio 0.620. Nobody catches case numbers.
+The extra coverage cost some precision (0.909 → 0.776), because CIPHER now also tags dates and places
+that TAB's annotators did not consider identifying. On TAB's *direct* identifiers (the values that
+must always be masked) the tools are close: CIPHER 0.609, Presidio 0.620. Nobody catches case numbers.
 
 ### Gretel PII-masking EN v1 (CIPHER developed on its validation split)
 
@@ -445,10 +456,10 @@ On TAB's *direct* identifiers (the values that must always be masked) the tools 
 
 | System | Coverage | Precision (any) | F1 | F1 strict | F1, types both support |
 |---|---|---|---|---|---|
-| **CIPHER** | 0.849 (0.843–0.854) | **0.929** | **0.856** (0.852–0.861) | **0.750** | **0.895** |
+| **CIPHER** | 0.852 (0.847–0.858) | **0.925** | **0.854** | **0.749** | **0.892** |
 | Presidio as shipped | 0.600 | 0.860 | 0.691 | 0.563 | 0.691 |
 | **Presidio tuned** | **0.905** (0.900–0.909) | 0.846 | 0.693 | 0.582 | 0.724 |
-| CIPHER + Presidio | 0.886 | 0.881 | 0.820 | 0.718 | 0.843 |
+| CIPHER + Presidio | 0.887 | 0.881 | 0.820 | 0.718 | 0.843 |
 | spaCy `en_core_web_lg` | 0.427 | 0.693 | 0.500 | 0.340 | 0.603 |
 | scrubadub | 0.145 | 0.984 | 0.735 | 0.733 | 0.741 |
 
@@ -550,9 +561,9 @@ CIPHER reduces exposure. It does not make data anonymous. The main gaps today:
 
 - **Pseudonymisation ≠ anonymisation.** Protected text and its embeddings are still personal data
   under most regimes. Combinations such as role + organisation + city can re-identify someone.
-- **Weaker than Presidio on unfamiliar text.** On held-out court judgments (TAB), CIPHER covers 54%
-  of what must be masked, against 75% for Presidio. It misses most locations and many dates written
-  in prose. Run CIPHER together with an NER model (`CIPHER_ENABLE_PRESIDIO=true`) when your text is
+- **Weaker than Presidio on unfamiliar text.** On held-out court judgments (TAB), CIPHER covers 69%
+  of what must be masked, against 75% for Presidio. It still misses people mentioned in passing,
+  nationalities, case numbers and places with fewer than 15,000 inhabitants. Run CIPHER together with an NER model (`CIPHER_ENABLE_PRESIDIO=true`) when your text is
   not like its development data, and measure on a sample first.
 - **Rule-based name detection** misses unfamiliar names with no context. A record that starts with a
   bare invented name ("Ilsa Marrow, PAN …") is missed, while "Name: Ilsa Marrow" is caught.
@@ -570,7 +581,8 @@ The complete list, with what is verified and what isn't: [DEVELOPMENT_STATUS.md]
 
 - [ ] Cloud KMS-backed KEK (AWS KMS, GCP KMS, Vault Transit) and a key-ceremony guide
 - [ ] Vault as a separate service with its own network policy
-- [ ] Close the held-out gap: locations and prose dates (TAB), then GLiNER *inside* the ensemble for
+- [x] Locations (GeoNames gazetteer) and dates written in prose
+- [ ] Close the rest of the held-out gap: GLiNER *inside* the ensemble for
       English and Tamil, measured on TAB without tuning on it
 - [ ] Normalising obfuscated input before detection; folding homoglyphs
 - [ ] pgvector backend for multi-worker deployments
@@ -604,6 +616,7 @@ Copyright 2026 NA-V10.
 | File | Source | Terms |
 |---|---|---|
 | `cipher/detection/data/en_names.json` | US Census Bureau 1990 first names, 2010 surnames | US government work, public domain |
+| `cipher/detection/data/locations.json` | [GeoNames](https://www.geonames.org/): countries, states/provinces, cities ≥ 15,000 inhabitants | CC BY 4.0. Place names © GeoNames, used under CC BY 4.0 |
 | `cipher/detection/data/hi_person_names.json` | Learned from AI4Bharat Naamapadam (Hindi validation split) | The dataset card says CC0-1.0, its loader script says CC BY-NC 4.0. **Confirm before commercial use**, or rebuild it with `python -m bench.build_hi_names` from data you are licensed to use |
 
 Third-party benchmark datasets are downloaded on demand and are not redistributed here.

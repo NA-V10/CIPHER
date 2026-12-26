@@ -41,6 +41,12 @@ def _rx(p: str, flags: int = 0) -> re.Pattern[str]:
 # Boundaries: not preceded/followed by word chars so we don't match inside larger tokens.
 B = r"(?<![\w@.-])"
 E = r"(?![\w@-])"
+_MONTH_FULL = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+_MONTH = r"(?:" + _MONTH_FULL[3:-1] + r"|(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?)"
+#: a year followed by these is a count, not a date: "in 2000 cases", "by 1500 euros"
+_NOT_QUANTITY = (r"(?!\s*(?:%|percent\b|per\b|euros?\b|EUR\b|USD\b|dollars?\b|pounds?\b|rupees?\b|people\b|persons\b|"
+                 r"cases\b|km\b|kg\b|metres?\b|meters?\b|units\b|items\b|employees\b|users\b|times\b|hours\b|minutes\b|"
+                 r"words\b|copies\b|tons?\b|tonnes?\b))")
 #: optional time after a date (times on their own are not treated as personal data)
 _TIME = (r"(?:(?:[T ]|,?\s+(?:at\s+)?)(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?"
          r"(?:\s?[AaPp]\.?[Mm]\.?)?(?:Z|[+-]\d{2}:?\d{2})?)?")
@@ -77,6 +83,27 @@ RULES: list[PatternRule] = [
                             + _TIME), 0.6, context=("born", "dob", "birthday")),
     PatternRule("DATE", _rx(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}\b"
                             + _TIME), 0.6, context=("born", "dob", "birthday")),
+    # ---- dates written in prose (all need a month name, a temporal word or a decade form) ----
+    # "12-13 March 1998", "3rd of March 1998", "1 and 2 May 2000"
+    PatternRule("DATE", _rx(r"\b\d{1,2}(?:st|nd|rd|th)?\s*(?:-|–|to|and|&)\s*\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?" + _MONTH
+                            + r",?\s+(?:19|20)\d{2}\b|\b\d{1,2}(?:st|nd|rd|th)?\s+of\s+" + _MONTH + r",?\s+(?:19|20)\d{2}\b"),
+                0.6),
+    # "March 3-5, 1998"
+    PatternRule("DATE", _rx(r"\b" + _MONTH + r"\s+\d{1,2}(?:st|nd|rd|th)?\s*(?:-|–|to|and)\s*\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d{2}\b"), 0.6),
+    # "March 1998", "Sept. 2003", "March and April 1998"
+    PatternRule("DATE", _rx(r"\b" + _MONTH + r"(?:\s+(?:and|to|or|-|–)\s+" + _MONTH + r")?,?\s+(?:19|20)\d{2}\b"), 0.6),
+    # "on 3 June", "3rd of June", "June 3" with no year
+    PatternRule("DATE", _rx(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?" + _MONTH + r"\b(?!\.?,?\s*(?:19|20)\d{2})"), 0.6),
+    PatternRule("DATE", _rx(r"(?<![\w.])" + _MONTH_FULL + r"\s+\d{1,2}(?:st|nd|rd|th)?\b(?![,.]?\s*(?:19|20)\d{2})(?![\d:])"), 0.6),
+    # "in 1998", "since 2003", "between 1994 and 1997", "from 1998 to 2001", "early 2004", "the summer of 1999"
+    PatternRule("DATE", _rx(r"(?i:\b(?:in|since|until|till|by|during|before|after|between|from|early|late|mid|around|circa|"
+                            r"throughout|(?:spring|summer|autumn|fall|winter|end|beginning|start|middle)\s+of|year)\s+)"
+                            r"((?:19|20)\d{2}(?:\s*(?:-|–|to|and)\s*(?:19|20)\d{2})?)\b" + _NOT_QUANTITY), 0.6, group=1),
+    # "the 1990s", "1980s"
+    PatternRule("DATE", _rx(r"\b(?:19|20)\d0s\b"), 0.6),
+    # "in March", "since January", "by early June": a month name after a temporal word, no day or year
+    PatternRule("DATE", _rx(r"(?:\b(?:in|since|until|till|by|during|early|late|mid|(?:end|beginning|start|middle)\s+of)\s+)("
+                            + _MONTH_FULL + r")\b(?!\s+\d)"), 0.6, group=1),
     PatternRule("BANK_ACCOUNT", _rx(r"(?i:\b(?:a/c|acct|account)(?:\s*(?:no|number|#))?\.?\s*[:#-]?\s*)(\d{9,18})\b"), 0.85, group=1),
     PatternRule("PASSPORT", _rx(r"(?i:\bpassport(?:\s*(?:no|number|#))?\.?\s*[:#-]?\s*)([A-Z][0-9]{7})\b"), 0.9, group=1),
 ]
